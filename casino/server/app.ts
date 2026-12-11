@@ -3,6 +3,7 @@ import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
+import compress from '@fastify/compress';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ZodError } from 'zod';
@@ -18,6 +19,7 @@ import { config } from './config.js';
 export async function buildApp(db: DB, opts: { logger?: boolean; staticDir?: string } = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: opts.logger ?? false, trustProxy: true, bodyLimit: 64 * 1024 });
 
+  await app.register(compress, { threshold: 1024 });
   await app.register(cookie);
   await app.register(helmet, {
     contentSecurityPolicy: {
@@ -56,10 +58,22 @@ export async function buildApp(db: DB, opts: { logger?: boolean; staticDir?: str
   }, { prefix: '/api' });
 
   app.get('/healthz', async () => ({ ok: true, mode: config.moneyMode }));
+  app.get('/robots.txt', async (_req, reply) => {
+    reply.type('text/plain');
+    return config.noIndex ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nDisallow: /api/\nDisallow: /admin\n';
+  });
+  if (config.noIndex) app.addHook('onSend', async (_req, reply) => { reply.header('x-robots-tag', 'noindex, nofollow'); });
 
   const staticDir = opts.staticDir ?? resolve('dist/web');
   if (existsSync(staticDir)) {
-    await app.register(fastifyStatic, { root: staticDir, wildcard: false });
+    await app.register(fastifyStatic, {
+      root: staticDir,
+      wildcard: false,
+      // Tiedostonimissä on sisältötiiviste, joten ne voi välimuistittaa pysyvästi; index.html aina tuoreena.
+      setHeaders: (reply, path) => {
+        reply.header('cache-control', path.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
+      },
+    });
     // SPA: tuntemattomat polut palauttavat index.html:n
     app.setNotFoundHandler((req, reply) => {
       if (req.url.startsWith('/api/')) return reply.status(404).send({ error: 'NOT_FOUND', message: 'Ei löytynyt' });

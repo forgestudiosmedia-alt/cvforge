@@ -20,6 +20,18 @@ export const config = {
   production: env.NODE_ENV === 'production',
   moneyMode: (env.MONEY_MODE === 'real' ? 'real' : 'play') as MoneyMode,
   operatorName: env.OPERATOR_NAME || 'Aurora Casino',
+  /** Yhtiön ja yhteystiedot näytetään käyttöehdoissa, tietosuojaselosteessa ja valitusohjeessa. */
+  company: {
+    name: env.COMPANY_NAME || env.OPERATOR_NAME || 'Aurora Casino',
+    businessId: env.COMPANY_BUSINESS_ID ?? '',
+    address: env.COMPANY_ADDRESS ?? '',
+    supportEmail: env.SUPPORT_EMAIL ?? '',
+    privacyEmail: env.PRIVACY_EMAIL || env.SUPPORT_EMAIL || '',
+  },
+  /** Automaattiset varmuuskopiot (tyhjä = pois). */
+  backup: { dir: env.BACKUP_DIR ?? '', intervalHours: Number(env.BACKUP_INTERVAL_HOURS ?? 6), keep: Number(env.BACKUP_KEEP ?? 28) },
+  /** Estää hakukoneindeksoinnin (esim. testijulkaisussa). */
+  noIndex: env.NO_INDEX === 'true',
   license: {
     jurisdiction: env.LICENSE_JURISDICTION ?? '',
     number: env.LICENSE_NUMBER ?? '',

@@ -27,6 +27,7 @@ export interface Meta {
   minAge: number;
   limits: { minBet: number; maxBet: number };
   supervisor: string;
+  company: { name: string; businessId: string; address: string; supportEmail: string; privacyEmail: string };
   termsVersion: string;
   compliance: { requireKycToPlay: boolean; requireDepositLimits: boolean };
   games: { id: string; name: string; tagline: string; rtp: string }[];

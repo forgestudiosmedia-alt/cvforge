@@ -11,6 +11,7 @@ ja pelikieltorekisteri on kytketty.
 - **Ylläpito:** tunnusluvut, riskiseuranta (pelihaitat ja rahanpesu), pelaajahallinta, toimenpidemerkinnät, nostojen hyväksyntä ja tapahtumaloki
 
 Lakivaatimukset ja niiden toteutus: **[LAKIVAATIMUKSET.md](./LAKIVAATIMUKSET.md)**.
+Julkaisu nettiin (Fly.io tai oma palvelin): **[JULKAISU.md](./JULKAISU.md)**.
 
 ## Käynnistys
 

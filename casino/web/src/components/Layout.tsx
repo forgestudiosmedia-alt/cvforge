@@ -129,7 +129,11 @@ export function Layout({ children }: { children: ReactNode }) {
               {' '}Voit asettaa itsellesi pelirajoja ja pelikiellon <Link to="/responsible" className="grad">täällä</Link>.
             </p>
           </div>
-          <div>© {new Date().getFullYear()} {meta?.operatorName}</div>
+          <div>
+            © {new Date().getFullYear()} {meta?.company.name ?? meta?.operatorName}
+            {meta?.company.businessId ? ` · Y-tunnus ${meta.company.businessId}` : ''}
+            {meta?.company.supportEmail ? <> · <a href={`mailto:${meta.company.supportEmail}`}>{meta.company.supportEmail}</a></> : null}
+          </div>
         </div>
       </footer>
       {authOpen && <AuthModal key={authOpen} />}

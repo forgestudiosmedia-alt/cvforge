@@ -9,6 +9,10 @@ export default function InfoPage() {
   const { page } = useParams();
   const { meta } = useApp();
   const op = meta?.operatorName ?? 'Aurora Casino';
+  const co = meta?.company;
+  const companyLine = [co?.name, co?.businessId && `Y-tunnus ${co.businessId}`, co?.address].filter(Boolean).join(', ');
+  const support = co?.supportEmail || 'asiakaspalvelu (yhteystieto lisätään)';
+  const privacy = co?.privacyEmail || support;
   const real = meta?.moneyMode === 'real';
   const tabs: [string, string][] = [['terms', 'Käyttöehdot'], ['privacy', 'Tietosuoja'], ['help', 'Pelisäännöt'], ['complaints', 'Valitukset']];
 
@@ -23,7 +27,7 @@ export default function InfoPage() {
             <h1>Käyttöehdot</h1>
             <p className="dim small">Versio {meta?.termsVersion}</p>
             <h2>1. Palveluntarjoaja</h2>
-            <p>Palvelua tarjoaa {op}. {real && meta?.license.number ? `Toiminta perustuu rahapelilupaan ${meta.license.number} (${meta.license.jurisdiction}), ja sitä valvoo ${meta.supervisor}.` : 'Palvelu toimii tällä hetkellä leikkirahalla. Pelirahalla ei ole rahallista arvoa, eikä sitä voi vaihtaa rahaksi tai nostaa.'}</p>
+            <p>Palvelua tarjoaa {companyLine || op}. {real && meta?.license.number ? `Toiminta perustuu rahapelilupaan ${meta.license.number} (${meta.license.jurisdiction}), ja sitä valvoo ${meta.supervisor}.` : 'Palvelu toimii tällä hetkellä leikkirahalla. Pelirahalla ei ole rahallista arvoa, eikä sitä voi vaihtaa rahaksi tai nostaa.'}</p>
             <h2>2. Pelaajatili</h2>
             <p>Tilin voi avata vain täysi-ikäinen ({meta?.minAge ?? 18} vuotta) luonnollinen henkilö omissa nimissään. Kullakin pelaajalla voi olla vain yksi tili. {real ? 'Pelaaminen edellyttää vahvaa sähköistä tunnistautumista.' : ''}</p>
             <p>Tilin tunnukset ovat henkilökohtaisia. Et saa luovuttaa tiliä toisen käyttöön.</p>
@@ -49,7 +53,7 @@ export default function InfoPage() {
           <>
             <h1>Tietosuojaseloste</h1>
             <h2>Rekisterinpitäjä</h2>
-            <p>{op}. Tietosuojaa koskevat yhteydenotot: tietosuoja@[yrityksen verkkotunnus].</p>
+            <p>{companyLine || op}. Tietosuojaa koskevat yhteydenotot: {privacy}.</p>
             <h2>Mitä tietoja käsittelemme</h2>
             <p>Tunnistetiedot (nimi, syntymäaika, asuinmaa, sähköposti), tunnistautumisen tulos, pelitapahtumat, maksutapahtumat, pelirajat ja pelikiellot, kirjautumistiedot ja IP-osoitteet sekä asiakaspalvelun viestit.</p>
             <h2>Käsittelyn perusteet</h2>
@@ -81,7 +85,7 @@ export default function InfoPage() {
         {page === 'complaints' && (
           <>
             <h1>Palaute ja valitukset</h1>
-            <p>Jos olet tyytymätön palveluun tai pelin lopputulokseen, ota ensin yhteyttä asiakaspalveluumme: asiakaspalvelu@[yrityksen verkkotunnus]. Kerro tilisi sähköpostiosoite, kierroksen tunniste (pelihistoriasta) ja kuvaus asiasta.</p>
+            <p>Jos olet tyytymätön palveluun tai pelin lopputulokseen, ota ensin yhteyttä asiakaspalveluumme: {support}. Kerro tilisi sähköpostiosoite, kierroksen tunniste (pelihistoriasta) ja kuvaus asiasta.</p>
             <p>Käsittelemme valitukset 14 päivän kuluessa ja vastaamme kirjallisesti.</p>
             {real ? (
               <p>Jos et ole tyytyväinen ratkaisuun, voit viedä asian kuluttajariitalautakunnan käsiteltäväksi (kuluttajariita.fi) tai tehdä ilmoituksen valvovalle viranomaiselle: {meta?.supervisor}.</p>

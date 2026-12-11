@@ -55,6 +55,7 @@ export function authRoutes(app: FastifyInstance, db: DB) {
     minAge: config.minAge,
     limits: config.limits,
     supervisor: config.supervisor,
+    company: config.company,
     termsVersion: config.termsVersion,
     compliance: { requireKycToPlay: config.compliance.requireKycToPlay, requireDepositLimits: config.compliance.requireDepositLimits },
     games: GAMES,

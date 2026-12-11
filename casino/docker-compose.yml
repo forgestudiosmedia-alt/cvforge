@@ -1,0 +1,35 @@
+# Oma palvelin (esim. Hetzner, UpCloud): Docker + Caddy, joka hakee HTTPS-varmenteen automaattisesti.
+# Käyttö: cp .env.production.example .env && muokkaa && docker compose up -d --build
+services:
+  casino:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DB_PATH: /data/casino.db
+      BACKUP_DIR: /data/backups
+    volumes:
+      - casino-data:/data
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Aseta DOMAIN .env-tiedostoon}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - casino
+
+volumes:
+  casino-data:
+  caddy-data:
+  caddy-config:

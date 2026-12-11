@@ -1,6 +1,7 @@
 import { openDb } from './db.js';
 import { assertConfigValid, config } from './config.js';
 import { buildApp } from './app.js';
+import { scheduleBackups } from './backup.js';
 import { exclusionRegistry, kycProvider, paymentProvider } from './providers.js';
 
 assertConfigValid();
@@ -16,6 +17,8 @@ if (config.moneyMode === 'real') {
 const db = openDb(config.dbPath);
 const app = await buildApp(db, { logger: true });
 await app.listen({ port: config.port, host: config.host });
+if (config.backup.dir) scheduleBackups(db, config.backup.dir, config.backup.intervalHours, config.backup.keep, (m) => app.log.info(m));
+else app.log.warn('Varmuuskopiot eivät ole käytössä (aseta BACKUP_DIR)');
 app.log.info(`${config.operatorName} käynnissä – tila: ${config.moneyMode === 'play' ? 'leikkiraha' : 'OIKEA RAHA'}`);
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
