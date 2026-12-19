@@ -62,11 +62,11 @@ export default function DicePage() {
     return () => window.removeEventListener('keydown', h);
   });
 
-  const winColor = '#2f8a58';
-  const loseColor = '#d23d22';
+  const winColor = '#17824f';
+  const loseColor = '#d2322a';
   const track = mode === 'under'
-    ? `linear-gradient(90deg, #3e9c68 0 ${target}%, #ff4d2e ${target}% 100%)`
-    : `linear-gradient(90deg, #ff4d2e 0 ${target}%, #3e9c68 ${target}% 100%)`;
+    ? `linear-gradient(90deg, #17824f 0 ${target}%, #ff5b4d ${target}% 100%)`
+    : `linear-gradient(90deg, #ff5b4d 0 ${target}%, #17824f ${target}% 100%)`;
 
   return (
     <div className="stack-lg">
@@ -74,7 +74,7 @@ export default function DicePage() {
         <div><h1>{t('Noppa', 'Dice')}</h1><p className="muted">{t('Valitse raja ja suunta. Mitä pienempi todennäköisyys, sitä suurempi voitto. RTP 99 %.', 'Pick a target and a direction. The lower the chance, the bigger the win. RTP 99%.')}</p></div>
         <div className="history-dots">
           {history.map((h, i) => (
-            <span key={i} className="tag" style={{ background: h.win ? 'rgba(134,201,159,.12)' : 'rgba(255,107,87,.1)', color: h.win ? 'var(--green)' : '#ffb2a6' }}>
+            <span key={i} className="tag" style={{ background: h.win ? 'var(--green)' : 'var(--red)', color: '#fff', borderColor: 'transparent' }}>
               {(h.roll / 100).toFixed(2)}
             </span>
           ))}

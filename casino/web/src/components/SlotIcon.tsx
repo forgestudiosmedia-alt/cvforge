@@ -35,7 +35,7 @@ export function SlotIcon({ s }: { s: SlotSymbol }) {
           {/* hehkuva aihio alasimen päällä */}
           <rect x="26" y="21" width="34" height="11" rx="2" fill={EMBER} />
           <rect x="26" y="21" width="34" height="4" rx="2" fill={HOT} />
-          <text x="40" y="47.5" textAnchor="middle" fontSize="14" fontWeight="900" fill="#efe7da" fontFamily="'Big Shoulders Display', Impact, sans-serif" letterSpacing=".5">WILD</text>
+          <text x="40" y="47.5" textAnchor="middle" fontSize="14" fontWeight="900" fill="#efe7da" fontFamily="'Familjen Grotesk', Arial, sans-serif" letterSpacing=".5">WILD</text>
         </svg>
       );
     case 'scatter':
@@ -87,7 +87,7 @@ export function SlotIcon({ s }: { s: SlotSymbol }) {
           <path d="M16 50h68l8 26H8Z" fill="#d6a23a" />
           <path d="M84 50l8 26H78l-6-26Z" fill="#a8771f" />
           <path d="M17 50h66" stroke="#fff3cc" strokeWidth="2" />
-          <text x="46" y="70" textAnchor="middle" fontSize="16" fontWeight="900" fill="#7d5410" fontFamily="'Big Shoulders Display', Impact, sans-serif" letterSpacing="1">BAR</text>
+          <text x="46" y="70" textAnchor="middle" fontSize="16" fontWeight="900" fill="#7d5410" fontFamily="'Familjen Grotesk', Arial, sans-serif" letterSpacing="1">BAR</text>
         </svg>
       );
     case 'grape':

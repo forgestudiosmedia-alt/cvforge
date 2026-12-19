@@ -36,7 +36,7 @@ export function RealityCheck() {
         <p className="muted">{t('Olet pelannut', 'You have played for')} <b style={{ color: 'var(--text)' }}>{show.minutes} {t('minuuttia', 'minutes')}</b> {t('tämän kirjautumisen aikana.', 'during this session.')}</p>
         <div className="card stat-list">
           <div><span>{t('Kierroksia', 'Rounds')}</span><span>{show.rounds}</span></div>
-          <div><span>{t('Tulos', 'Net result')}</span><span style={{ color: show.net >= 0 ? 'var(--green)' : '#ffb3bf' }}>{show.net >= 0 ? '+' : ''}{money(show.net)}</span></div>
+          <div><span>{t('Tulos', 'Net result')}</span><span style={{ color: show.net >= 0 ? 'var(--green)' : 'var(--red)' }}>{show.net >= 0 ? '+' : ''}{money(show.net)}</span></div>
         </div>
         <div className="row">
           <button className="btn primary block" onClick={() => setShow(null)}>{t('Jatka pelaamista', 'Keep playing')}</button>

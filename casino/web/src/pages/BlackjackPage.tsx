@@ -84,7 +84,7 @@ export default function BlackjackPage() {
       <div className="game-layout">
         <div className="stage bj-stage">
           <div className="bj-area">
-            <span className="label" style={{ color: 'rgba(255,255,255,.7)' }}>{t('JAKAJA', 'DEALER')}</span>
+            <span className="label" >{t('JAKAJA', 'DEALER')}</span>
             <div className="cards">{s ? s.dealer.map((c, i) => <PlayingCard key={i} c={c} delay={i < 2 ? i * 300 + 150 : 0} />) : <Placeholder />}</div>
             {s && <span className="total-badge">{s.dealerTotal}</span>}
           </div>
@@ -100,11 +100,11 @@ export default function BlackjackPage() {
                     <span className="total-badge">{h.soft && h.total < 21 ? `${h.total - 10}/${h.total}` : h.total}</span>
                     {h.result && <span className={`result-tag ${h.result}`}>{t(...RESULT[h.result])}</span>}
                   </div>
-                  <span className="small" style={{ color: 'rgba(255,255,255,.7)' }}>{t('Panos', 'Bet')} {money(h.bet)}{h.doubled ? t(' (tuplattu)', ' (doubled)') : ''}</span>
+                  <span className="small" >{t('Panos', 'Bet')} {money(h.bet)}{h.doubled ? t(' (tuplattu)', ' (doubled)') : ''}</span>
                 </div>
               )) : <div className="cards"><Placeholder /></div>}
             </div>
-            <span className="label" style={{ color: 'rgba(255,255,255,.7)' }}>{t('SINÄ', 'YOU')}</span>
+            <span className="label" >{t('SINÄ', 'YOU')}</span>
           </div>
 
           <div className="bj-actions">
@@ -123,7 +123,7 @@ export default function BlackjackPage() {
               <div className="stat-list">
                 <div><span className="muted">{t('Panokset', 'Stakes')}</span><span>{money(stake)}</span></div>
                 <div><span className="muted">{t('Voitot', 'Payouts')}</span><span>{money(payout)}</span></div>
-                <div><span className="muted">{t('Tulos', 'Net result')}</span><span style={{ color: payout - stake >= 0 ? 'var(--green)' : '#ffb3bf' }}>{payout - stake >= 0 ? '+' : ''}{money(payout - stake)}</span></div>
+                <div><span className="muted">{t('Tulos', 'Net result')}</span><span style={{ color: payout - stake >= 0 ? 'var(--green)' : 'var(--red)' }}>{payout - stake >= 0 ? '+' : ''}{money(payout - stake)}</span></div>
               </div>
             )}
           </div>
@@ -142,7 +142,7 @@ export default function BlackjackPage() {
 function Placeholder() {
   return (
     <>
-      {[0, 1].map((i) => <div key={i} className="pcard" style={{ animation: 'none', border: '2px dashed rgba(255,255,255,.2)', borderRadius: 10, marginLeft: i ? 8 : 0 }} />)}
+      {[0, 1].map((i) => <div key={i} className="pcard" style={{ animation: 'none', border: '2px dashed rgba(20,21,28,.35)', borderRadius: 10, marginLeft: i ? 8 : 0 }} />)}
     </>
   );
 }

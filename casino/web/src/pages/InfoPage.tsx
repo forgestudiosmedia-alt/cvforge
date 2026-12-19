@@ -23,7 +23,7 @@ export default function InfoPage() {
   return (
     <div className="stack-lg">
       <div className="tabs" style={{ maxWidth: 560 }}>
-        {tabs.map(([k, l]) => <Link key={k} to={`/info/${k}`} className={page === k ? 'on' : ''} style={{ flex: 1, textAlign: 'center', padding: 9, borderRadius: 9, background: page === k ? 'rgba(255,255,255,.1)' : undefined, color: page === k ? 'var(--text)' : 'var(--muted)', fontWeight: 600 }}>{l}</Link>)}
+        {tabs.map(([k, l]) => <Link key={k} to={`/info/${k}`} className={page === k ? 'on' : ''}>{l}</Link>)}
       </div>
       <div className="card prose" style={{ maxWidth: 860 }}>
 {lang === 'fi' ? (
