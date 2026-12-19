@@ -27,7 +27,7 @@ const GAMES: Record<string, [string, string]> = {
   slots: ['Forge Gems', 'Forge Gems'], roulette: ['Ruletti', 'Roulette'], blackjack: ['Blackjack', 'Blackjack'], dice: ['Noppa', 'Dice'],
 };
 const TAGLINES: Record<string, string> = {
-  slots: '5 reels · 10 paylines · wild crowns',
+  slots: '5 reels · 10 paylines · wild anvils',
   roulette: 'European · single zero',
   blackjack: 'Dealer stands on soft 17 · BJ pays 3:2',
   dice: 'Pick your own risk · 1% house edge',

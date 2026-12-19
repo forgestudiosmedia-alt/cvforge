@@ -45,7 +45,7 @@ function SessionClock() {
   if (!user) return null;
   const min = Math.floor((Date.now() - user.sessionStartedAt) / 60_000);
   const h = Math.floor(min / 60);
-  return <span className="tag session-clock" title={t('Kirjautumisesta kulunut aika', 'Time since sign-in')}>⏱ {h ? `${h} h ` : ''}{min % 60} min</span>;
+  return <span className="tag session-clock" title={t('Kirjautumisesta kulunut aika', 'Time since sign-in')}>{h ? `${h} h ` : ''}{min % 60} min</span>;
 }
 
 function UserMenu() {
@@ -81,7 +81,7 @@ function UserMenu() {
           <button onClick={async () => {
             if (!DEMO && !confirm(t('Aloitetaanko 24 tunnin pelitauko heti? Sinut kirjataan ulos.', 'Start a 24-hour break now? You will be signed out.'))) return;
             await api.post('/rg/cool-off', { hours: 24 }); await refresh(); setOpen(false); toast(t('Pelitauko 24 h alkoi', '24-hour break started')); nav('/');
-          }}>⏸ {t('Pikatauko 24 h', 'Quick break 24 h')}</button>
+          }}>{t('Pikatauko 24 h', 'Quick break 24 h')}</button>
           <button onClick={() => setSnd(sound.toggle())}>{t('Äänet', 'Sound')}: {snd ? t('päällä', 'on') : t('pois', 'off')}</button>
           <div className="sep" />
           <button onClick={async () => { await api.post('/auth/logout'); await refresh(); setOpen(false); toast(t('Kirjauduit ulos', 'Signed out')); nav('/'); }}>{t('Kirjaudu ulos', 'Sign out')}</button>

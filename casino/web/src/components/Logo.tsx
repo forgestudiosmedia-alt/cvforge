@@ -1,13 +1,11 @@
-export function Logo({ size = 34 }: { size?: number }) {
+/** Forge Casino -merkki: punaoranssi leimasin, johon on lyöty F. */
+export function Logo({ size = 36 }: { size?: number }) {
   return (
     <svg className="brand-mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-      <defs>
-        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#5ef2c2" /><stop offset=".55" stopColor="#7c6cff" /><stop offset="1" stopColor="#ff7ad9" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="#111842" />
-      <path d="M18 12h30v10H29v7h16v10H29v13H18Z" fill="url(#lg)" />
+      <rect width="64" height="64" rx="10" fill="#ff4d2e" />
+      <rect y="56" width="64" height="8" rx="4" fill="#b8321a" />
+      <path d="M19 12h28v10H31v7h14v10H31v14H19Z" fill="#1c0c06" />
+      <path d="M19 12h28v3H19Z" fill="#ffc29e" opacity=".55" />
     </svg>
   );
 }

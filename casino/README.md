@@ -8,6 +8,8 @@ ja pelikieltorekisteri on kytketty.
 - **Reiluus:** jokaisen tuloksen voi todentaa (HMAC-SHA256, palvelin- ja asiakassiemen sekä nonce)
 - **Raha:** kirjanpito, jossa jokainen saldomuutos on oma rivinsä, saldo ei voi mennä negatiiviseksi ja toistuvat maksuviestit eivät kirjaudu kahdesti (idempotenssi). Ylläpidossa on täsmäytys.
 - **Pelaajansuoja:** talletus-, tappio- ja aikarajat, pelikohtainen sulkeminen, pelitauot, tilin sulkeminen pelaamiselta, muistutukset peliajasta, sessiokello ja pikatauko
+- **Ulkoasu:** oma paja-aihe: hiilenmusta pohja, luunvalkoinen teksti ja hehkuvan raudan punaoranssi. Kolikkopelin symbolit (alasin, kipinä, hevosenkenkä, kultaharkko, jalokivet) ja etusivun kuvitus on piirretty itse SVG:nä. Fontit Big Shoulders Display ja Archivo ovat mukana tiedostoina (`web/src/fonts`, SIL Open Font License), joten ulkoisia latauksia ei tarvita.
+- **Aloitusbonus:** uusi leikkirahatili saa 100 FUN (`PLAY_STARTING_BALANCE=10000`).
 - **Kielet:** englanti (oletus) ja suomi. Kielivalitsin on yläpalkissa, ja valinta muistetaan selaimessa. Tekstit ovat komponenteissa pareina `t('suomeksi', 'in English')` (`web/src/i18n.tsx`), ja palvelimen virheilmoitukset käännetään englanniksi samassa tiedostossa.
 - **Ylläpito:** tunnusluvut, riskiseuranta (pelihaitat ja rahanpesu), pelaajahallinta, toimenpidemerkinnät, nostojen hyväksyntä ja tapahtumaloki
 

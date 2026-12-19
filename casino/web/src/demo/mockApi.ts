@@ -10,7 +10,7 @@ import { BJ_FLOATS, bjAct, bjStart, extraStakeFor, publicState, totalPayout, tot
 
 const KEY = 'forge_demo_v1';
 const HOUR = 3600_000, DAY = 24 * HOUR;
-const START = 100000, REFILL_BELOW = 1000, MIN_BET = 10, MAX_BET = 50000;
+const START = 10000, REFILL_BELOW = 1000, MIN_BET = 10, MAX_BET = 50000;
 
 interface Tx { id: number; type: string; amount: number; balanceAfter: number; refType?: string; refId?: number; createdAt: number }
 interface Round { id: number; game: string; stake: number; payout: number; status: 'open' | 'settled'; seedId: number; nonce: number; params: any; outcome: any; state?: BjState; created_at: number }
@@ -133,7 +133,7 @@ const ageOf = (dob: string) => {
 type Handler = (body: any, url: URL) => any;
 const routes: Record<string, Handler> = {
   'GET /meta': () => ({
-    operatorName: 'Forge Casino', moneyMode: 'play', currency: 'FUN', license: { jurisdiction: '', number: '' }, minAge: 18,
+    operatorName: 'Forge Casino', moneyMode: 'play', currency: 'FUN', license: { jurisdiction: '', number: '' }, minAge: 18, playStartingBalance: START,
     limits: { minBet: MIN_BET, maxBet: MAX_BET }, supervisor: 'Lupa- ja valvontavirasto', termsVersion: '2026-12',
     company: { name: 'Forge Casino', businessId: '', address: '', supportEmail: '', privacyEmail: '' },
     compliance: { requireKycToPlay: true, requireDepositLimits: true }, games: GAMES, demo: true,

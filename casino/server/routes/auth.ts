@@ -53,6 +53,7 @@ export function authRoutes(app: FastifyInstance, db: DB) {
     currency,
     license: config.license,
     minAge: config.minAge,
+    playStartingBalance: config.moneyMode === 'play' ? config.playStartingBalance : 0,
     limits: config.limits,
     supervisor: config.supervisor,
     company: config.company,

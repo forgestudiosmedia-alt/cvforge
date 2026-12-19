@@ -11,7 +11,7 @@ const COUNTRIES: [string, string, string][] = [
 ];
 
 export function AuthModal() {
-  const { authOpen, openAuth, refresh, toast, meta } = useApp();
+  const { authOpen, openAuth, refresh, toast, meta, money } = useApp();
   const { t } = useLang();
   const [mode, setMode] = useState(authOpen ?? 'login');
   const [busy, setBusy] = useState(false);
@@ -27,7 +27,7 @@ export function AuthModal() {
       else await api.post('/auth/register', { ...f, country: f.country === 'OTHER' ? 'XX' : f.country });
       await refresh();
       openAuth(null);
-      toast(mode === 'login' ? t('Tervetuloa takaisin!', 'Welcome back!') : meta?.moneyMode === 'play' ? t('Tili luotu – saat 1 000 FUN pelirahaa!', 'Account created – here are 1,000 FUN to play with!') : t('Tili luotu!', 'Account created!'), 'win');
+      toast(mode === 'login' ? t('Tervetuloa takaisin!', 'Welcome back!') : meta?.moneyMode === 'play' ? t(`Tili luotu – saat ${money(meta.playStartingBalance).replace(/[.,]00(?=\s)/, '')} pelirahaa!`, `Account created – here is ${money(meta.playStartingBalance).replace(/[.,]00(?=\s)/, '')} to play with!`) : t('Tili luotu!', 'Account created!'), 'win');
     } catch (err: any) {
       setError(err.message);
     } finally {

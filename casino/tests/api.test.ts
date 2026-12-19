@@ -12,7 +12,7 @@ describe('API (leikkirahatila)', () => {
     expect((await c.post('/api/auth/register', { ...player(), dateOfBirth: '2015-01-01' })).status).toBe(403);
     expect((await c.post('/api/auth/register', player())).status).toBe(200);
     const me = (await c.get('/api/me')).body.user;
-    expect(me.balance).toBe(100000);
+    expect(me.balance).toBe(10000);
     expect(me.currency).toBe('FUN');
 
     // CSRF-otsake vaaditaan
@@ -20,7 +20,7 @@ describe('API (leikkirahatila)', () => {
 
     const dice = await c.post('/api/games/dice', { bet: 100, target: 50, mode: 'under' });
     expect(dice.status).toBe(200);
-    expect(dice.body.balance).toBe(100000 - 100 + dice.body.outcome.payout);
+    expect(dice.body.balance).toBe(10000 - 100 + dice.body.outcome.payout);
 
     expect((await c.post('/api/games/slots', { bet: 105 })).status).toBe(400);
     const slots = await c.post('/api/games/slots', { bet: 200 });

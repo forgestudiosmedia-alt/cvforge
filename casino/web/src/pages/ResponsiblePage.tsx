@@ -145,7 +145,7 @@ function Tools() {
         <div className="row wrap">
           {['slots', 'roulette', 'blackjack', 'dice'].map((g) => (
             <button key={g} className={`btn ${rg.excludedGames.includes(g) ? 'danger' : ''}`} onClick={() => void toggleGame(g)}>
-              {rg.excludedGames.includes(g) ? '🚫 ' : ''}{GAME_LABEL[g]}
+              {GAME_LABEL[g]}{rg.excludedGames.includes(g) ? t(' · suljettu', ' · blocked') : ''}
             </button>
           ))}
         </div>

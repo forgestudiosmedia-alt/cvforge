@@ -62,11 +62,11 @@ export default function DicePage() {
     return () => window.removeEventListener('keydown', h);
   });
 
-  const winColor = 'linear-gradient(90deg, #31d38c, #5ef2c2)';
-  const loseColor = 'linear-gradient(90deg, #ff5d73, #c93a52)';
+  const winColor = '#2f8a58';
+  const loseColor = '#d23d22';
   const track = mode === 'under'
-    ? `linear-gradient(90deg, #31d38c 0 ${target}%, #ff5d73 ${target}% 100%)`
-    : `linear-gradient(90deg, #ff5d73 0 ${target}%, #31d38c ${target}% 100%)`;
+    ? `linear-gradient(90deg, #3e9c68 0 ${target}%, #ff4d2e ${target}% 100%)`
+    : `linear-gradient(90deg, #ff4d2e 0 ${target}%, #3e9c68 ${target}% 100%)`;
 
   return (
     <div className="stack-lg">
@@ -74,7 +74,7 @@ export default function DicePage() {
         <div><h1>{t('Noppa', 'Dice')}</h1><p className="muted">{t('Valitse raja ja suunta. Mitä pienempi todennäköisyys, sitä suurempi voitto. RTP 99 %.', 'Pick a target and a direction. The lower the chance, the bigger the win. RTP 99%.')}</p></div>
         <div className="history-dots">
           {history.map((h, i) => (
-            <span key={i} className="tag" style={{ background: h.win ? 'rgba(49,211,140,.15)' : 'rgba(255,93,115,.14)', color: h.win ? 'var(--green)' : '#ffb3bf' }}>
+            <span key={i} className="tag" style={{ background: h.win ? 'rgba(134,201,159,.12)' : 'rgba(255,107,87,.1)', color: h.win ? 'var(--green)' : '#ffb2a6' }}>
               {(h.roll / 100).toFixed(2)}
             </span>
           ))}
@@ -86,7 +86,7 @@ export default function DicePage() {
           <div>
             <div className="dice-track" style={{ background: track }}>
               {last && (
-                <div className="dice-marker" style={{ left: `${last.roll / 100}%`, background: last.win ? winColor : loseColor, color: '#0a0f24' }}>
+                <div className="dice-marker" style={{ left: `${last.roll / 100}%`, background: last.win ? winColor : loseColor, color: '#fff' }}>
                   {(last.roll / 100).toFixed(2)}
                 </div>
               )}

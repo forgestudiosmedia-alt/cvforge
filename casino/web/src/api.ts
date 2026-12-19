@@ -35,6 +35,7 @@ export interface Meta {
   currency: 'FUN' | 'EUR';
   license: { jurisdiction: string; number: string };
   minAge: number;
+  playStartingBalance: number;
   limits: { minBet: number; maxBet: number };
   supervisor: string;
   company: { name: string; businessId: string; address: string; supportEmail: string; privacyEmail: string };

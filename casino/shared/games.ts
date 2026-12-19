@@ -6,7 +6,7 @@
 export type GameId = 'slots' | 'roulette' | 'blackjack' | 'dice';
 
 export const GAMES: { id: GameId; name: string; tagline: string; rtp: string }[] = [
-  { id: 'slots', name: 'Forge Gems', tagline: '5 kiekkoa · 10 voittolinjaa · villit kruunut', rtp: '96,0 %' },
+  { id: 'slots', name: 'Forge Gems', tagline: '5 kiekkoa · 10 voittolinjaa · villit alasimet', rtp: '96,0 %' },
   { id: 'roulette', name: 'Ruletti', tagline: 'Eurooppalainen · yksi nolla', rtp: '97,3 %' },
   { id: 'blackjack', name: 'Blackjack', tagline: 'Jakaja jää pehmeään 17 · BJ maksaa 3:2', rtp: '≈ 99,4 %' },
   { id: 'dice', name: 'Noppa', tagline: 'Valitse oma riskisi · 1 % talon etu', rtp: '99,0 %' },

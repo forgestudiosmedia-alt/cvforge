@@ -14,7 +14,7 @@ function describe(r: any, t: (fi: string, en: string) => string): string {
   if (!o) return '';
   if (r.game === 'dice') return `${t('Heitto', 'Roll')} ${(o.roll / 100).toFixed(2)} (${r.params.mode === 'under' ? t('alle', 'under') : t('yli', 'over')} ${r.params.target})`;
   if (r.game === 'roulette') return `${t('Numero', 'Number')} ${o.number}`;
-  if (r.game === 'slots') return o.totalWin ? `${o.lineWins.length} ${t('linjaa', 'lines')}${o.scatterWin ? t(', tähdet', ', stars') : ''}` : t('Ei voittoa', 'No win');
+  if (r.game === 'slots') return o.totalWin ? `${o.lineWins.length} ${t('linjaa', 'lines')}${o.scatterWin ? t(', kipinät', ', sparks') : ''}` : t('Ei voittoa', 'No win');
   if (r.game === 'blackjack') return o.hands.map((h: any) => `${h.total} vs ${o.dealerTotal}`).join(', ');
   return '';
 }

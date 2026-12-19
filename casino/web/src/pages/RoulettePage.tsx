@@ -7,7 +7,7 @@ import { WinBanner } from '../components/WinBanner';
 import { ROULETTE_WHEEL, rouletteColor, type RouletteBet, type RouletteBetKind } from '../../../shared/games';
 
 const CHIPS = [
-  { v: 10, c: '#5b6bff' }, { v: 50, c: '#14a37f' }, { v: 100, c: '#e2404f' }, { v: 500, c: '#1b1f2e' }, { v: 2500, c: '#b8860b' },
+  { v: 10, c: '#6b625a' }, { v: 50, c: '#2f6f8f' }, { v: 100, c: '#ff4d2e' }, { v: 500, c: '#1a1714' }, { v: 2500, c: '#a8771f' },
 ];
 const SEG = 360 / 37;
 
@@ -21,7 +21,7 @@ const toList = (bets: Bets): RouletteBet[] => Object.entries(bets).map(([k, amou
 function Wheel({ rotation, duration }: { rotation: number; duration: number }) {
   return (
     <svg viewBox="-100 -100 200 200" style={{ transform: `rotate(${rotation}deg)`, transition: duration ? `transform ${duration}ms cubic-bezier(.12,.6,.1,1)` : 'none' }}>
-      <circle r="99" fill="#3b2a12" stroke="#d4af37" strokeWidth="2" />
+      <circle r="99" fill="#3b2a12" stroke="#b58e4c" strokeWidth="2" />
       {ROULETTE_WHEEL.map((n, i) => {
         const a0 = ((i - 0.5) * SEG * Math.PI) / 180, a1 = ((i + 0.5) * SEG * Math.PI) / 180;
         const p = (a: number, r: number) => `${(Math.sin(a) * r).toFixed(2)} ${(-Math.cos(a) * r).toFixed(2)}`;
@@ -30,15 +30,15 @@ function Wheel({ rotation, duration }: { rotation: number; duration: number }) {
         return (
           <g key={n}>
             <path d={`M${p(a0, 62)}L${p(a0, 94)}A94 94 0 0 1 ${p(a1, 94)}L${p(a1, 62)}A62 62 0 0 0 ${p(a0, 62)}Z`}
-              fill={col === 'green' ? '#13945f' : col === 'red' ? '#c9303f' : '#1b1f2e'} stroke="#d4af37" strokeWidth=".6" />
+              fill={col === 'green' ? '#0d7a4c' : col === 'red' ? '#c21a2c' : '#1a1714'} stroke="#b58e4c" strokeWidth=".6" />
             <text x={Math.sin(mid) * 83} y={-Math.cos(mid) * 83} fill="#fff" fontSize="8.5" fontWeight="700" textAnchor="middle" dominantBaseline="central"
               transform={`rotate(${i * SEG} ${Math.sin(mid) * 83} ${-Math.cos(mid) * 83})`} fontFamily="system-ui">{n}</text>
           </g>
         );
       })}
-      <circle r="62" fill="#14201c" stroke="#d4af37" strokeWidth="1.5" />
+      <circle r="62" fill="#1a1613" stroke="#b58e4c" strokeWidth="1.5" />
       {Array.from({ length: 8 }, (_, i) => (
-        <line key={i} x1="0" y1="0" x2={Math.sin((i * Math.PI) / 4) * 40} y2={-Math.cos((i * Math.PI) / 4) * 40} stroke="#d4af37" strokeWidth="3" strokeLinecap="round" />
+        <line key={i} x1="0" y1="0" x2={Math.sin((i * Math.PI) / 4) * 40} y2={-Math.cos((i * Math.PI) / 4) * 40} stroke="#b58e4c" strokeWidth="3" strokeLinecap="round" />
       ))}
     </svg>
   );
@@ -128,7 +128,7 @@ export default function RoulettePage() {
           <div className="wheel-wrap">
             <div className="wheel-pointer" />
             <Wheel rotation={rotation} duration={duration} />
-            <div className="wheel-center" style={{ color: n === undefined || spinning ? 'var(--muted)' : rouletteColor(n) === 'red' ? '#ff6b7d' : rouletteColor(n) === 'green' ? 'var(--green)' : '#fff' }}>
+            <div className="wheel-center" style={{ color: n === undefined || spinning ? 'var(--muted)' : rouletteColor(n) === 'red' ? '#ff6b57' : rouletteColor(n) === 'green' ? 'var(--green)' : '#fff' }}>
               {spinning ? '·' : n ?? '–'}
             </div>
           </div>

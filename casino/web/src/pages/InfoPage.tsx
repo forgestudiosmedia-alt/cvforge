@@ -77,7 +77,7 @@ export default function InfoPage() {
             <h1>Pelisäännöt ja palautusprosentit</h1>
             <p>Palautusprosentti (RTP) kertoo, kuinka suuren osan panoksista peli maksaa pitkällä aikavälillä takaisin voittoina. Yksittäisen pelisession tulos voi poiketa siitä paljon.</p>
             <h2>Forge Gems (RTP 96,0 %)</h2>
-            <p>5 kiekkoa, 3 riviä ja {PAYLINES.length} kiinteää voittolinjaa. Linjapanos on kokonaispanos jaettuna {PAYLINES.length}:llä. Linjavoitot maksetaan vasemmalta oikealle vähintään kolmesta samasta symbolista, ja jokaiselta linjalta maksetaan vain suurin voitto. Villi kruunu korvaa kaikki symbolit paitsi tähden. Tähdet maksavat missä tahansa kohdassa: 3 tähteä {SCATTER_PAYS[3]}×, 4 tähteä {SCATTER_PAYS[4]}× ja 5 tähteä {SCATTER_PAYS[5]}× kokonaispanos.</p>
+            <p>5 kiekkoa, 3 riviä ja {PAYLINES.length} kiinteää voittolinjaa. Linjapanos on kokonaispanos jaettuna {PAYLINES.length}:llä. Linjavoitot maksetaan vasemmalta oikealle vähintään kolmesta samasta symbolista, ja jokaiselta linjalta maksetaan vain suurin voitto. Villi alasin korvaa kaikki symbolit paitsi kipinän. Kipinät maksavat missä tahansa kohdassa: 3 kipinää {SCATTER_PAYS[3]}×, 4 kipinää {SCATTER_PAYS[4]}× ja 5 kipinää {SCATTER_PAYS[5]}× kokonaispanos.</p>
             <h2>Ruletti (RTP 97,3 %)</h2>
             <p>Eurooppalainen ruletti, jossa on numerot 0–36. Numerovedon voitto on 35:1, tusina- ja sarakevetojen 2:1 sekä punainen/musta-, parillinen/pariton- ja 1–18/19–36-vetojen 1:1. Kun tulos on nolla, kaikki ulkovedot häviävät.</p>
             <h2>Blackjack (RTP noin 99,4 % optimaalisella strategialla)</h2>
@@ -152,7 +152,7 @@ export default function InfoPage() {
             <h1>Game rules and return to player</h1>
             <p>The return-to-player rate (RTP) tells how large a share of stakes a game pays back as winnings over the long term. The result of a single session can differ greatly from it.</p>
             <h2>Forge Gems (RTP 96.0%)</h2>
-            <p>5 reels, 3 rows and {PAYLINES.length} fixed paylines. The line bet is the total stake divided by {PAYLINES.length}. Line wins pay left to right for three or more matching symbols, and only the highest win is paid per line. The wild crown substitutes for every symbol except the star. Stars pay anywhere: 3 stars pay {SCATTER_PAYS[3]}×, 4 stars {SCATTER_PAYS[4]}× and 5 stars {SCATTER_PAYS[5]}× the total stake.</p>
+            <p>5 reels, 3 rows and {PAYLINES.length} fixed paylines. The line bet is the total stake divided by {PAYLINES.length}. Line wins pay left to right for three or more matching symbols, and only the highest win is paid per line. The wild anvil substitutes for every symbol except the spark. Sparks pay anywhere: 3 sparks pay {SCATTER_PAYS[3]}×, 4 sparks {SCATTER_PAYS[4]}× and 5 sparks {SCATTER_PAYS[5]}× the total stake.</p>
             <h2>Roulette (RTP 97.3%)</h2>
             <p>European roulette with numbers 0–36. A straight-up bet pays 35:1, dozen and column bets 2:1, and red/black, even/odd and 1–18/19–36 bets 1:1. When the result is zero, all outside bets lose.</p>
             <h2>Blackjack (RTP about 99.4% with optimal strategy)</h2>

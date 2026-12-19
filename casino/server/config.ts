@@ -50,7 +50,7 @@ export const config = {
     riskLoss30d: Number(env.RISK_LOSS_30D ?? 100000),
   },
   adminEmail: (env.ADMIN_EMAIL ?? '').toLowerCase(),
-  playStartingBalance: Number(env.PLAY_STARTING_BALANCE ?? 100000),
+  playStartingBalance: Number(env.PLAY_STARTING_BALANCE ?? 10000),
   minAge: Number(env.MIN_AGE ?? 18),
   sessionDays: 7,
   /** Panosrajat minor-yksiköissä (sentteinä). */

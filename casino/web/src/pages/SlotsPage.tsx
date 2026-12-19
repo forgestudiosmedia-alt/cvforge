@@ -112,7 +112,7 @@ export default function SlotsPage() {
   return (
     <div className="stack-lg">
       <div className="page-head">
-        <div><h1>Forge Gems</h1><p className="muted">{t('5 kiekkoa · 10 voittolinjaa · villi kruunu korvaa kaikki paitsi tähden · RTP 96,0 %', '5 reels · 10 paylines · the wild crown substitutes for all but the star · RTP 96.0%')}</p></div>
+        <div><h1>Forge Gems</h1><p className="muted">{t('5 kiekkoa · 10 voittolinjaa · alasin korvaa kaikki symbolit paitsi kipinän · RTP 96,0 %', '5 reels · 10 paylines · the anvil substitutes for every symbol except the spark · RTP 96.0%')}</p></div>
       </div>
       <div className="game-layout">
         <div className="stage slots-stage">
@@ -139,7 +139,7 @@ export default function SlotsPage() {
           <div className="row spread" style={{ marginTop: 18 }}>
             <span className="muted small">
               {showWins
-                ? `${result!.lineWins.length} ${t('voittolinjaa', result!.lineWins.length === 1 ? 'winning line' : 'winning lines')}${result!.scatterWin ? ` · ${result!.scatterCount} ${t('tähteä', 'stars')}` : ''}`
+                ? `${result!.lineWins.length} ${t('voittolinjaa', result!.lineWins.length === 1 ? 'winning line' : 'winning lines')}${result!.scatterWin ? ` · ${result!.scatterCount} ${t('kipinää', 'sparks')}` : ''}`
                 : t('Paina välilyöntiä pyöräyttääksesi', 'Press space to spin')}
             </span>
             <span className="tag">{t('Linjapanos', 'Line bet')} {money(bet / 10)}</span>
@@ -153,7 +153,7 @@ export default function SlotsPage() {
               {spinning ? <span className="spinner" /> : t('Pyöräytä', 'Spin')}
             </button>
             <div className="row">
-              <button className={`btn sm block ${turbo ? 'primary' : ''}`} onClick={() => setTurbo(!turbo)}>⚡ Turbo</button>
+              <button className={`btn sm block ${turbo ? 'primary' : ''}`} onClick={() => setTurbo(!turbo)}>Turbo</button>
               {auto > 0
                 ? <button className="btn sm block danger" onClick={() => setAuto(0)}>{t('Pysäytä', 'Stop')} ({auto})</button>
                 : (
@@ -178,7 +178,7 @@ export default function SlotsPage() {
                 <div className="small">{[3, 4, 5].map((n) => <div key={n}><span className="dim">{n}×</span> {money(SCATTER_PAYS[n] * bet)}</div>)}</div>
               </div>
             </div>
-            <p className="small dim">{t('Linjavoitot vasemmalta oikealle. Tähdet maksavat missä tahansa kohdassa.', 'Line wins pay left to right. Stars pay anywhere.')}</p>
+            <p className="small dim">{t('Linjavoitot vasemmalta oikealle. Kipinät maksavat missä tahansa kohdassa.', 'Line wins pay left to right. Sparks pay anywhere.')}</p>
           </div>
         </div>
       </div>
