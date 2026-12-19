@@ -77,7 +77,7 @@ function UserMenu() {
           <button onClick={() => go('/responsible')}>{t('Pelirajat ja tauot', 'Limits and breaks')}</button>
           <button onClick={() => go('/fair')}>{t('Reiluuden todentaminen', 'Provably fair')}</button>
           <button onClick={() => go('/account')}>{t('Tilin asetukset', 'Account settings')}</button>
-          {user.role === 'admin' && <button onClick={() => go('/admin')}>{t('Ylläpito', 'Admin')}</button>}
+          {user.permissions.length > 0 && <button onClick={() => go('/admin')}>{t('Ylläpito', 'Admin')}</button>}
           <button onClick={async () => {
             if (!DEMO && !confirm(t('Aloitetaanko 24 tunnin pelitauko heti? Sinut kirjataan ulos.', 'Start a 24-hour break now? You will be signed out.'))) return;
             await api.post('/rg/cool-off', { hours: 24 }); await refresh(); setOpen(false); toast(t('Pelitauko 24 h alkoi', '24-hour break started')); nav('/');

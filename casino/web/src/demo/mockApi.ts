@@ -116,7 +116,7 @@ function publicUser(u: UserRec) {
   applyPending(u);
   const s = load().session!;
   return {
-    id: u.id, email: u.email, displayName: u.displayName, role: 'player', kycStatus: 'none', country: u.country,
+    id: u.id, email: u.email, displayName: u.displayName, role: 'player', permissions: [], kycStatus: 'none', country: u.country,
     createdAt: u.createdAt, sessionStartedAt: s.startedAt, balance: u.balance, currency: 'FUN',
     realityCheckMinutes: u.limits.realityCheckMinutes ?? null, sessionMinutes: u.limits.sessionMinutes ?? null,
     marketingConsent: u.marketing, hasDepositLimits: !!(u.limits.depositDay || u.limits.depositWeek || u.limits.depositMonth),

@@ -13,7 +13,7 @@ export function RequireLogin({ children, admin }: { children: ReactNode; admin?:
       <button className="btn primary" onClick={() => openAuth('login')}>{t('Kirjaudu', 'Sign in')}</button>
     </div>
   );
-  if (admin && user.role !== 'admin') return <div className="empty"><h2>{t('Ei oikeuksia', 'Access denied')}</h2></div>;
+  if (admin && !user.permissions.length) return <div className="empty"><h2>{t('Ei oikeuksia', 'Access denied')}</h2></div>;
   return <>{children}</>;
 }
 

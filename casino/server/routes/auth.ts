@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { type DB, now, tx } from '../db.js';
 import { config, currency } from '../config.js';
 import { AppError, bad, forbidden } from '../errors.js';
-import { ageOn, audit, createSession, currentUser, hashPassword, requireUser, verifyPassword, COOKIE } from '../auth.js';
+import { ageOn, audit, createSession, currentUser, hashPassword, isStaff, permissionsOf, requireUser, verifyPassword, COOKIE } from '../auth.js';
+import { verifyTotp } from '../totp.js';
 import { balanceOf, post } from '../ledger.js';
 import { activeSeed, publicSeedInfo, rotateSeed } from '../fair.js';
 import { exclusionStatus, getRg } from '../rg.js';
@@ -31,13 +32,17 @@ async function assertNotInRegistry(u: { id: number; email: string; dateOfBirth: 
   if (await reg.isExcluded({ ...u, userId: u.id })) throw forbidden('REGISTRY_EXCLUDED', 'Olet keskitetyssä pelikieltorekisterissä, joten et voi pelata.');
 }
 
-const Login = z.object({ email: z.string().trim().toLowerCase(), password: z.string() });
+const Login = z.object({ email: z.string().trim().toLowerCase().max(200), password: z.string().max(200), totp: z.string().trim().max(10).optional() });
+
+/** Salasanaa vaativat tilitoiminnot: tiukka raja estää salasanan arvaamisen kaapatulla istunnolla. */
+const sensitive = { config: { rateLimit: { max: 5, timeWindow: '15 minutes' } } };
 
 export function publicUser(db: DB, u: { id: number; email: string; display_name: string; role: string; kyc_status: string; country: string; created_at: number; session_created_at: number; marketing_consent?: number }) {
   const rg = getRg(db, u.id);
   return {
     id: u.id, email: u.email, displayName: u.display_name, role: u.role, kycStatus: u.kyc_status, country: u.country,
     createdAt: u.created_at, sessionStartedAt: u.session_created_at,
+    permissions: permissionsOf(u.role),
     balance: balanceOf(db, u.id, currency), currency,
     realityCheckMinutes: rg.limits.realityCheckMinutes ?? null,
     sessionMinutes: rg.limits.sessionMinutes ?? null,
@@ -71,10 +76,10 @@ export function authRoutes(app: FastifyInstance, db: DB) {
     await assertNotInRegistry({ id: 0, email: b.email, dateOfBirth: b.dateOfBirth, country: b.country });
     const hash = await hashPassword(b.password);
     const userId = tx(db, () => {
-      const role = config.adminEmail && b.email === config.adminEmail ? 'admin' : 'player';
+      // Rekisteröityminen luo aina pelaajatilin. Henkilökunnan roolit annetaan vain palvelimella: npm run staff.
       const r = db.prepare(
         'INSERT INTO users (email, password_hash, display_name, role, date_of_birth, country, created_at, marketing_consent, terms_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      ).run(b.email, hash, b.displayName, role, b.dateOfBirth, b.country.toUpperCase(), now(), b.marketingConsent ? 1 : 0, config.termsVersion);
+      ).run(b.email, hash, b.displayName, 'player', b.dateOfBirth, b.country.toUpperCase(), now(), b.marketingConsent ? 1 : 0, config.termsVersion);
       const id = Number(r.lastInsertRowid);
       getRg(db, id);
       activeSeed(db, id);
@@ -90,21 +95,33 @@ export function authRoutes(app: FastifyInstance, db: DB) {
 
   app.post('/auth/login', { config: { rateLimit: { max: 20, timeWindow: '15 minutes' } } }, async (req, reply) => {
     const b = Login.parse(req.body);
-    const u = db.prepare('SELECT id, email, password_hash, status, date_of_birth, country FROM users WHERE email = ?').get(b.email) as
-      | { id: number; email: string; password_hash: string; status: string; date_of_birth: string; country: string } | undefined;
+    const u = db.prepare('SELECT id, email, password_hash, status, date_of_birth, country, role, totp_secret, totp_last_counter FROM users WHERE email = ?').get(b.email) as
+      | { id: number; email: string; password_hash: string; status: string; date_of_birth: string; country: string; role: string; totp_secret: string | null; totp_last_counter: number | null } | undefined;
     // Vertaillaan aina, jotta vastausaika ei paljasta tilin olemassaoloa.
     const ok = await verifyPassword(b.password, u?.password_hash ?? 'scrypt$00$00'.padEnd(140, '0')).catch(() => false);
     if (!u || !ok) {
       audit(db, 'user.login_failed', { userId: u?.id, ip: req.ip });
       throw new AppError(401, 'BAD_CREDENTIALS', 'Sähköposti tai salasana on väärin');
     }
+    // Henkilökunta tunnistautuu aina kahdella tekijällä. Koodia pyydetään vasta, kun salasana on oikein.
+    let mfa = false;
+    if (isStaff(u.role) && u.totp_secret) {
+      if (!b.totp) throw new AppError(401, 'TOTP_REQUIRED', 'Syötä todennussovelluksen koodi');
+      const counter = verifyTotp(u.totp_secret, b.totp);
+      if (counter === null || counter <= (u.totp_last_counter ?? -1)) {
+        audit(db, 'staff.totp_failed', { userId: u.id, ip: req.ip });
+        throw new AppError(401, 'BAD_TOTP', 'Koodi on väärin tai vanhentunut');
+      }
+      db.prepare('UPDATE users SET totp_last_counter = ? WHERE id = ?').run(counter, u.id);
+      mfa = true;
+    }
     if (u.status === 'blocked') throw forbidden('BLOCKED', 'Tili on suljettu. Ota yhteyttä asiakaspalveluun.');
     if (u.status === 'closed') throw forbidden('CLOSED', 'Tili on suljettu pyynnöstäsi.');
     await assertNotInRegistry({ id: u.id, email: u.email, dateOfBirth: u.date_of_birth, country: u.country });
     const ex = exclusionStatus(db, u.id);
     if (ex.blocked) throw forbidden('EXCLUDED', ex.message!);
-    createSession(db, reply, u.id, req.ip);
-    audit(db, 'user.login', { userId: u.id, ip: req.ip });
+    createSession(db, reply, u.id, req.ip, { staff: isStaff(u.role), mfa });
+    audit(db, mfa ? 'staff.login' : 'user.login', { userId: u.id, ip: req.ip });
     return { ok: true };
   });
 
@@ -120,7 +137,7 @@ export function authRoutes(app: FastifyInstance, db: DB) {
     return { user: u ? publicUser(db, u) : null };
   });
 
-  app.post('/me/password', async (req) => {
+  app.post('/me/password', sensitive, async (req) => {
     const u = requireUser(db, req);
     const b = z.object({ current: z.string(), next: z.string().min(10, 'Uudessa salasanassa on oltava vähintään 10 merkkiä').max(200) }).parse(req.body);
     const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(u.id) as { password_hash: string };
@@ -161,7 +178,7 @@ export function authRoutes(app: FastifyInstance, db: DB) {
   });
 
   /** Tilin sulkeminen. Kirjanpito- ja rahanpesulain vuoksi tapahtumatiedot säilytetään säilytysajan loppuun. */
-  app.post('/me/close', async (req, reply) => {
+  app.post('/me/close', sensitive, async (req, reply) => {
     const u = requireUser(db, req);
     const b = z.object({ password: z.string(), confirm: z.literal(true, { message: 'Vahvista sulkeminen' }) }).parse(req.body);
     const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(u.id) as { password_hash: string };
@@ -176,7 +193,7 @@ export function authRoutes(app: FastifyInstance, db: DB) {
 
   app.get('/fair', async (req) => publicSeedInfo(db, requireUser(db, req).id));
 
-  app.post('/fair/rotate', async (req) => {
+  app.post('/fair/rotate', { config: { rateLimit: { max: 30, timeWindow: '10 minutes' } } }, async (req) => {
     const u = requireUser(db, req);
     const b = z.object({ clientSeed: z.string().trim().min(1, 'Anna asiakassiemen').max(64) }).parse(req.body);
     return rotateSeed(db, u.id, b.clientSeed);

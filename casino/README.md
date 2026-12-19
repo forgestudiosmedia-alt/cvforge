@@ -23,7 +23,7 @@ Vaatii Node.js:n version 22.13 tai uudemman (käyttää sisäänrakennettua SQLi
 ```bash
 cd casino
 npm install
-cp .env.example .env        # muokkaa tarvittaessa (ADMIN_EMAIL = ylläpitäjän sähköposti)
+cp .env.example .env        # muokkaa tarvittaessa
 npm run dev                 # kehitys: http://localhost:5173
 ```
 
@@ -38,10 +38,18 @@ Docker:
 
 ```bash
 docker build -t forge-casino .
-docker run -p 3000:3000 -v forge-data:/data -e ADMIN_EMAIL=sinä@esimerkki.fi forge-casino
+docker run -p 3000:3000 -v forge-data:/data forge-casino
 ```
 
-Ylläpitäjäksi tulee käyttäjä, joka rekisteröityy `ADMIN_EMAIL`-osoitteella. Ylläpito löytyy käyttäjävalikosta.
+Henkilökunnan tunnukset luodaan palvelimen komentoriviltä, ei rekisteröitymällä. Rekisteröidy ensin sivustolla tavallisena käyttäjänä ja anna sitten rooli komennolla `npm run staff -- grant sinä@esimerkki.fi admin`. Komento tulostaa TOTP-salaisuuden. Lisää se heti todennussovellukseen, sillä kirjautuminen hallintaan vaatii aina koodin. Roolit: `support`, `compliance`, `finance` ja `admin`; oikeudet on lueteltu tiedostossa `server/auth.ts` (`PERMISSIONS`).
+
+## Dokumentaatio
+
+- [docs/AUDITOINTI-2026-12.md](docs/AUDITOINTI-2026-12.md): tekninen auditointi, löydökset ja korjaukset
+- [docs/TIETOTURVA.md](docs/TIETOTURVA.md): uhkamalli, suojaukset ja häiriötilanteiden toimintaohje
+- [docs/TIEKARTTA-2027.md](docs/TIEKARTTA-2027.md): vaiheet ja hyväksymiskriteerit (sijoittajaesittely, oikea raha)
+- [docs/OMISTAJUUS-JA-IP.md](docs/OMISTAJUUS-JA-IP.md): omistajuus- ja lisenssikartoitus
+- [docs/PAATOSLOKI.md](docs/PAATOSLOKI.md): päätökset ja niiden perustelut
 
 ## Testit
 

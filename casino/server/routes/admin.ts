@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { type DB, now, tx } from '../db.js';
 import { currency } from '../config.js';
 import { bad, notFound } from '../errors.js';
-import { audit, destroySessions, requireAdmin } from '../auth.js';
+import { audit, destroySessions, requireStaff } from '../auth.js';
 import { balanceOf, post, reconcile } from '../ledger.js';
 import { getRg } from '../rg.js';
 import { paymentProvider } from '../providers.js';
@@ -13,7 +13,7 @@ const DAY = 86400_000;
 
 export function adminRoutes(app: FastifyInstance, db: DB) {
   app.get('/admin/stats', async (req) => {
-    requireAdmin(db, req);
+    requireStaff(db, req, 'stats.read');
     const since = now() - 30 * DAY;
     const users = db.prepare('SELECT COUNT(*) AS total, SUM(created_at > ?) AS new24h FROM users').get(now() - DAY) as any;
     const active24h = (db.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM game_rounds WHERE created_at > ?').get(now() - DAY) as any).n;
@@ -31,7 +31,7 @@ export function adminRoutes(app: FastifyInstance, db: DB) {
   });
 
   app.get('/admin/users', async (req) => {
-    requireAdmin(db, req);
+    requireStaff(db, req, 'users.read');
     const { q } = z.object({ q: z.string().optional() }).parse(req.query);
     const like = `%${(q ?? '').toLowerCase()}%`;
     const users = db.prepare(
@@ -44,7 +44,7 @@ export function adminRoutes(app: FastifyInstance, db: DB) {
   });
 
   app.get('/admin/users/:id', async (req) => {
-    requireAdmin(db, req);
+    requireStaff(db, req, 'users.read');
     const { id } = z.object({ id: z.coerce.number().int() }).parse(req.params);
     const u = db.prepare('SELECT id, email, display_name AS displayName, role, status, kyc_status AS kycStatus, country, date_of_birth AS dateOfBirth, created_at AS createdAt FROM users WHERE id = ?').get(id);
     if (!u) throw notFound();
@@ -61,7 +61,7 @@ export function adminRoutes(app: FastifyInstance, db: DB) {
   });
 
   app.post('/admin/users/:id/status', async (req) => {
-    const admin = requireAdmin(db, req);
+    const admin = requireStaff(db, req, 'users.status');
     const { id } = z.object({ id: z.coerce.number().int() }).parse(req.params);
     const { status } = z.object({ status: z.enum(['active', 'blocked', 'closed']) }).parse(req.body);
     if (id === admin.id) throw bad('SELF', 'Et voi muuttaa omaa tilaasi');
@@ -72,7 +72,7 @@ export function adminRoutes(app: FastifyInstance, db: DB) {
   });
 
   app.post('/admin/users/:id/kyc', async (req) => {
-    const admin = requireAdmin(db, req);
+    const admin = requireStaff(db, req, 'users.kyc');
     const { id } = z.object({ id: z.coerce.number().int() }).parse(req.params);
     const { status } = z.object({ status: z.enum(['none', 'pending', 'verified', 'rejected']) }).parse(req.body);
     db.prepare('UPDATE users SET kyc_status = ? WHERE id = ?').run(status, id);
@@ -81,7 +81,7 @@ export function adminRoutes(app: FastifyInstance, db: DB) {
   });
 
   app.post('/admin/users/:id/adjust', async (req) => {
-    const admin = requireAdmin(db, req);
+    const admin = requireStaff(db, req, 'users.adjust');
     const { id } = z.object({ id: z.coerce.number().int() }).parse(req.params);
     const b = z.object({ amount: z.number().int().refine((n) => n !== 0, 'Summa ei voi olla nolla'), reason: z.string().trim().min(3, 'Kirjoita syy') }).parse(req.body);
     const r = post(db, { userId: id, currency, type: 'ADJUSTMENT', amount: b.amount, meta: { reason: b.reason, by: admin.id } });
@@ -90,7 +90,7 @@ export function adminRoutes(app: FastifyInstance, db: DB) {
   });
 
   app.get('/admin/withdrawals', async (req) => {
-    requireAdmin(db, req);
+    requireStaff(db, req, 'withdrawals.read');
     return {
       withdrawals: db.prepare(
         `SELECT p.id, p.user_id AS userId, u.email, p.amount, p.currency, p.status, p.provider, p.created_at AS createdAt
@@ -100,7 +100,7 @@ export function adminRoutes(app: FastifyInstance, db: DB) {
   });
 
   app.post('/admin/withdrawals/:id/:decision', async (req) => {
-    const admin = requireAdmin(db, req);
+    const admin = requireStaff(db, req, 'withdrawals.decide');
     const { id, decision } = z.object({ id: z.coerce.number().int(), decision: z.enum(['approve', 'reject']) }).parse(req.params);
     const p = db.prepare("SELECT * FROM payments WHERE id = ? AND direction = 'withdrawal'").get(id) as any;
     if (!p) throw notFound();
@@ -121,7 +121,7 @@ export function adminRoutes(app: FastifyInstance, db: DB) {
   });
 
   app.get('/admin/audit', async (req) => {
-    requireAdmin(db, req);
+    requireStaff(db, req, 'audit.read');
     return {
       entries: db.prepare(
         `SELECT a.id, a.action, a.details, a.ip, a.created_at AS createdAt, u.email AS userEmail, ac.email AS actorEmail
@@ -131,13 +131,13 @@ export function adminRoutes(app: FastifyInstance, db: DB) {
   });
 
   app.get('/admin/risk', async (req) => {
-    requireAdmin(db, req);
+    requireStaff(db, req, 'risk.read');
     return { players: flaggedPlayers(db) };
   });
 
   /** Kirjataan toimenpiteet (esim. yhteydenotto pelaajaan, varojen alkuperän selvitys) – valvoja voi pyytää näitä. */
   app.post('/admin/users/:id/notes', async (req) => {
-    const admin = requireAdmin(db, req);
+    const admin = requireStaff(db, req, 'notes.write');
     const { id } = z.object({ id: z.coerce.number().int() }).parse(req.params);
     const b = z.object({ kind: z.enum(['rg_contact', 'aml_review', 'edd', 'note']), text: z.string().trim().min(3, 'Kirjoita merkintä') }).parse(req.body);
     db.prepare('INSERT INTO compliance_notes (user_id, actor_id, kind, text, created_at) VALUES (?, ?, ?, ?, ?)').run(id, admin.id, b.kind, b.text, now());
@@ -146,7 +146,7 @@ export function adminRoutes(app: FastifyInstance, db: DB) {
   });
 
   app.get('/admin/reconcile', async (req) => {
-    requireAdmin(db, req);
+    requireStaff(db, req, 'reconcile.read');
     const mismatches = reconcile(db);
     return { ok: mismatches.length === 0, mismatches };
   });

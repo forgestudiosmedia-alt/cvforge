@@ -19,7 +19,6 @@ Nämä näkyvät sivuston alatunnisteessa, käyttöehdoissa, tietosuojaselostees
 
 | Asetus | Esimerkki | Pakollinen |
 |---|---|---|
-| `ADMIN_EMAIL` | `sinä@yritys.fi` | Kyllä. Rekisteröidy tällä heti julkaisun jälkeen |
 | `COMPANY_NAME` | `Forge Games Oy` | Suositus |
 | `COMPANY_BUSINESS_ID` | `1234567-8` | Jos sinulla on yritys |
 | `SUPPORT_EMAIL` | `tuki@yritys.fi` | Kyllä (valitukset ja asiakaspalvelu) |
@@ -40,7 +39,7 @@ Nämä näkyvät sivuston alatunnisteessa, käyttöehdoissa, tietosuojaselostees
    ```
 3. Aseta tiedot:
    ```bash
-   fly secrets set ADMIN_EMAIL=sinä@yritys.fi SUPPORT_EMAIL=tuki@yritys.fi \
+   fly secrets set SUPPORT_EMAIL=tuki@yritys.fi \
      COMPANY_NAME="Yrityksesi Oy" COMPANY_BUSINESS_ID=1234567-8
    ```
 4. Julkaise:
@@ -53,7 +52,11 @@ Nämä näkyvät sivuston alatunnisteessa, käyttöehdoissa, tietosuojaselostees
    fly certs add forge-casino.fi
    ```
    Lisää verkkotunnuksen DNS-asetuksiin tietueet, jotka komento tulostaa (A ja AAAA).
-6. Rekisteröidy sivustolla `ADMIN_EMAIL`-osoitteella. Ylläpito löytyy käyttäjävalikosta.
+6. Rekisteröidy sivustolla tavallisena käyttäjänä ja anna itsellesi ylläpitäjän rooli:
+   ```bash
+   fly ssh console -C "node dist/scripts/staff.js grant sinä@yritys.fi admin"
+   ```
+   Lisää tulostettu TOTP-salaisuus todennussovellukseen heti. Ylläpito löytyy käyttäjävalikosta, ja kirjautuminen vaatii koodin.
 
 > Pidä koneita aina **yksi** (`fly scale count 1`), koska tietokanta on samalla koneella. `fly.toml` on valmiiksi asetettu näin.
 
@@ -70,7 +73,7 @@ Nämä näkyvät sivuston alatunnisteessa, käyttöehdoissa, tietosuojaselostees
    git clone https://github.com/forgestudiosmedia-alt/cvforge.git
    cd cvforge/casino
    cp .env.production.example .env
-   nano .env          # täytä DOMAIN, ADMIN_EMAIL, SUPPORT_EMAIL ym.
+   nano .env          # täytä DOMAIN, SUPPORT_EMAIL ym.
    ```
    Jos repo on yksityinen, `git clone` kysyy GitHub-tunnuksia. Käytä salasanan tilalla GitHubin henkilökohtaista käyttötunnusta (token).
 5. Käynnistä:
@@ -81,6 +84,10 @@ Nämä näkyvät sivuston alatunnisteessa, käyttöehdoissa, tietosuojaselostees
 6. Avaa palomuurista vain portit 22, 80 ja 443:
    ```bash
    ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw enable
+   ```
+7. Rekisteröidy sivustolla ja anna itsellesi ylläpitäjän rooli. Lisää tulostettu TOTP-salaisuus heti todennussovellukseen:
+   ```bash
+   docker compose exec casino node dist/scripts/staff.js grant sinä@yritys.fi admin
    ```
 
 Päivitys uuteen versioon:
@@ -108,7 +115,7 @@ Palautus: pysäytä palvelu, korvaa `/data/casino.db` varmuuskopiolla, poista ti
 ## Tarkistuslista julkaisupäivänä
 
 - [ ] Asetukset täytetty (yhtiö, tuki- ja tietosuojasähköposti)
-- [ ] Ylläpitäjä rekisteröity `ADMIN_EMAIL`-osoitteella
+- [ ] Ylläpitäjä luotu komennolla `staff grant` ja TOTP lisätty todennussovellukseen
 - [ ] `https://` toimii ja `www` ohjautuu oikein
 - [ ] Rekisteröidy testikäyttäjänä ja pelaa jokaista peliä kerran
 - [ ] Käyttöehdot, tietosuoja ja valitusohje luettu läpi (`/info/terms`)

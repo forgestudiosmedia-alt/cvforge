@@ -16,19 +16,22 @@ export function AuthModal() {
   const [mode, setMode] = useState(authOpen ?? 'login');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [f, setF] = useState({ email: '', password: '', displayName: '', dateOfBirth: '', country: 'FI', acceptTerms: false });
+  const [f, setF] = useState({ email: '', password: '', displayName: '', dateOfBirth: '', country: 'FI', acceptTerms: false, totp: '' });
+  // Henkilökunnan tunnuksilla palvelin pyytää salasanan jälkeen todennussovelluksen koodin.
+  const [needTotp, setNeedTotp] = useState(false);
   const up = (k: keyof typeof f) => (e: any) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true); setError('');
     try {
-      if (mode === 'login') await api.post('/auth/login', { email: f.email, password: f.password });
-      else await api.post('/auth/register', { ...f, country: f.country === 'OTHER' ? 'XX' : f.country });
+      if (mode === 'login') await api.post('/auth/login', { email: f.email, password: f.password, ...(needTotp ? { totp: f.totp } : {}) });
+      else { const { totp: _t, ...reg } = f; await api.post('/auth/register', { ...reg, country: f.country === 'OTHER' ? 'XX' : f.country }); }
       await refresh();
       openAuth(null);
       toast(mode === 'login' ? t('Tervetuloa takaisin!', 'Welcome back!') : meta?.moneyMode === 'play' ? t(`Tili luotu – saat ${money(meta.playStartingBalance).replace(/[.,]00(?=\s)/, '')} pelirahaa!`, `Account created – here is ${money(meta.playStartingBalance).replace(/[.,]00(?=\s)/, '')} to play with!`) : t('Tili luotu!', 'Account created!'), 'win');
     } catch (err: any) {
+      if (err.code === 'TOTP_REQUIRED') { setNeedTotp(true); setError(''); return; }
       setError(err.message);
     } finally {
       setBusy(false);
@@ -52,6 +55,13 @@ export function AuthModal() {
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
           {mode === 'register' && <span className="small dim">{t('Vähintään 10 merkkiä', 'At least 10 characters')}</span>}
         </div>
+        {mode === 'login' && needTotp && (
+          <div className="field">
+            <label htmlFor="totp">{t('Todennussovelluksen koodi', 'Authenticator code')}</label>
+            <input id="totp" className="input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus value={f.totp} onChange={up('totp')} />
+            <span className="small dim">{t('Henkilökunnan tunnukset vaativat kaksivaiheisen tunnistautumisen.', 'Staff accounts require two-factor authentication.')}</span>
+          </div>
+        )}
         {mode === 'register' && (
           <>
             <div className="grid grid-2" style={{ gap: 12 }}>

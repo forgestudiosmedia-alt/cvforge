@@ -42,6 +42,9 @@ export function LangProvider({ children }: { children: ReactNode }) {
 // Palvelimen virheilmoitukset tulevat suomeksi; englanninkielisessä näkymässä ne käännetään tässä.
 
 const EXACT: Record<string, string> = {
+  'Syötä todennussovelluksen koodi': 'Enter the code from your authenticator app',
+  'Koodi on väärin tai vanhentunut': 'The code is wrong or has expired',
+  'Ylläpito vaatii kaksivaiheisen tunnistautumisen': 'The admin panel requires two-factor authentication',
   'Anna asiakassiemen': 'Enter a client seed',
   'Aseta talletusraja ennen ensimmäistä talletusta.': 'Set a deposit limit before your first deposit.',
   'Aseta vähintään yksi veto': 'Place at least one bet',

@@ -1,0 +1,30 @@
+# Tarkistukset jokaisesta pushista ja pull requestista: tyypit, testit, buildit, riippuvuuksien haavoittuvuudet ja lisenssit.
+name: casino-ci
+on:
+  push:
+    paths: ['casino/**', '.github/workflows/casino-ci.yml']
+  pull_request:
+    paths: ['casino/**', '.github/workflows/casino-ci.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: casino
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: casino/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:demo
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run licenses && git diff --exit-code licenses/THIRD_PARTY_LICENSES.md

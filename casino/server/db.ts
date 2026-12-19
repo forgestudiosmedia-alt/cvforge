@@ -11,7 +11,7 @@ const MIGRATIONS: string[] = [
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     display_name TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'player',          -- player | admin
+    role TEXT NOT NULL DEFAULT 'player',          -- player | support | compliance | finance | admin
     status TEXT NOT NULL DEFAULT 'active',        -- active | blocked
     kyc_status TEXT NOT NULL DEFAULT 'none',      -- none | pending | verified | rejected
     date_of_birth TEXT NOT NULL,
@@ -119,6 +119,14 @@ const MIGRATIONS: string[] = [
     text TEXT NOT NULL,
     created_at INTEGER NOT NULL
   );
+  `,
+  `
+  -- Henkilökunnan roolit (support | compliance | finance | admin) ja kaksivaiheinen tunnistautuminen.
+  ALTER TABLE users ADD COLUMN totp_secret TEXT;
+  ALTER TABLE users ADD COLUMN totp_last_counter INTEGER;
+  ALTER TABLE sessions ADD COLUMN mfa INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE sessions ADD COLUMN last_seen_at INTEGER;
+  CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
   `,
 ];
 

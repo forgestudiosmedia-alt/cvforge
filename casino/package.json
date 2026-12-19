@@ -16,6 +16,8 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
     "rtp": "tsx scripts/rtp.ts",
+    "licenses": "node scripts/third-party-licenses.mjs",
+    "staff": "node --disable-warning=ExperimentalWarning --import tsx scripts/staff.ts",
     "build:demo": "VITE_DEMO=1 vite build --base ./ --outDir ../dist/demo"
   },
   "dependencies": {

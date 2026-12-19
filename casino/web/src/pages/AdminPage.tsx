@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { locale, translateError, useLang } from '../i18n';
 import { useApp, useErrorHandler } from '../state';
+
+/** Näyttää vain ne toiminnot, joihin roolilla on oikeus. Palvelin tarkistaa oikeudet joka tapauksessa. */
+function useCan() {
+  const { user } = useApp();
+  return (perm: string) => !!user?.permissions.includes(perm);
+}
 import { Amount, fmtDate, GAME_LABEL, RequireLogin, TX_LABEL } from '../components/common';
 import { Modal } from '../components/Modal';
 
@@ -10,16 +16,18 @@ export default function AdminPage() {
 }
 
 type Tab = 'overview' | 'risk' | 'players' | 'withdrawals' | 'audit';
+const TAB_PERM: Record<Tab, string> = { overview: 'stats.read', risk: 'risk.read', players: 'users.read', withdrawals: 'withdrawals.read', audit: 'audit.read' };
 
 function Admin() {
   const { t } = useLang();
+  const can = useCan();
   const [tab, setTab] = useState<Tab>('overview');
   const [userId, setUserId] = useState<number | null>(null);
   return (
     <div className="stack-lg">
       <div className="page-head"><div><h1>{t('Ylläpito', 'Admin')}</h1><p className="muted">{t('Pelaajat, rahavirrat, riskiseuranta ja lokit', 'Players, money flows, risk monitoring and logs')}</p></div></div>
       <div className="tabs" style={{ maxWidth: 700 }}>
-        {([['overview', t('Yleiskuva', 'Overview')], ['risk', t('Riskiseuranta', 'Risk')], ['players', t('Pelaajat', 'Players')], ['withdrawals', t('Nostot', 'Withdrawals')], ['audit', t('Tapahtumaloki', 'Audit log')]] as [Tab, string][]).map(([k, l]) => (
+        {([['overview', t('Yleiskuva', 'Overview')], ['risk', t('Riskiseuranta', 'Risk')], ['players', t('Pelaajat', 'Players')], ['withdrawals', t('Nostot', 'Withdrawals')], ['audit', t('Tapahtumaloki', 'Audit log')]] as [Tab, string][]).filter(([k]) => can(TAB_PERM[k])).map(([k, l]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
@@ -38,7 +46,8 @@ function Overview() {
   const { t, lang } = useLang();
   const [s, setS] = useState<any>(null);
   const [rec, setRec] = useState<any>(null);
-  useEffect(() => { api.get('/admin/stats').then(setS); api.get('/admin/reconcile').then(setRec); }, []);
+  const can = useCan();
+  useEffect(() => { api.get('/admin/stats').then(setS); if (can('reconcile.read')) api.get('/admin/reconcile').then(setRec); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!s) return <div className="center"><span className="spinner" /></div>;
   const ggr = s.games.reduce((a: number, g: any) => a + g.stake - g.payout, 0);
   const maxAbs = Math.max(1, ...s.daily.map((d: any) => Math.abs(d.stake - d.payout)));
@@ -113,7 +122,7 @@ function Players({ open }: { open: (id: number) => void }) {
           <tbody>{users.map((u) => (
             <tr key={u.id}>
               <td className="dim">{u.id}</td><td>{u.displayName}<div className="small dim">{u.email}</div></td><td>{u.country}</td><td>{u.kycStatus}</td>
-              <td><span className={`tag ${u.status === 'active' ? 'mint' : 'red'}`}>{u.status}</span>{u.role === 'admin' && <span className="tag gold" style={{ marginLeft: 4 }}>admin</span>}</td>
+              <td><span className={`tag ${u.status === 'active' ? 'mint' : 'red'}`}>{u.status}</span>{u.role !== 'player' && <span className="tag gold" style={{ marginLeft: 4 }}>{u.role}</span>}</td>
               <td>{money(u.balance)}</td><td>{fmtDate(u.createdAt)}</td><td><button className="btn sm" onClick={() => open(u.id)}>{t('Avaa', 'Open')}</button></td>
             </tr>
           ))}</tbody>
@@ -130,6 +139,7 @@ function PlayerModal({ id, onClose }: { id: number; onClose: () => void }) {
   const [d, setD] = useState<any>(null);
   const [adj, setAdj] = useState({ amount: '', reason: '' });
   const [note, setNote] = useState({ kind: 'rg_contact', text: '' });
+  const can = useCan();
   const load = () => api.get(`/admin/users/${id}`).then(setD).catch(onError);
   useEffect(() => { void load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const act = async (fn: () => Promise<any>, ok: string) => { try { await fn(); toast(ok, 'win'); await load(); } catch (e) { onError(e); } };
@@ -145,13 +155,13 @@ function PlayerModal({ id, onClose }: { id: number; onClose: () => void }) {
         </div>
         {d.signals.length > 0 && <div className="row wrap" style={{ gap: 6 }}>{d.signals.map((s: any) => <span key={s.code} className={`tag ${s.severity === 'high' ? 'red' : 'gold'}`}>{translateError(s.label)}</span>)}</div>}
         <div className="row wrap">
-          <button className="btn sm" onClick={() => act(() => api.post(`/admin/users/${id}/status`, { status: u.status === 'active' ? 'blocked' : 'active' }), t('Tila päivitetty', 'Status updated'))}>{u.status === 'active' ? t('Estä tili', 'Block account') : t('Aktivoi tili', 'Activate account')}</button>
-          <select className="input" style={{ width: 'auto', padding: '6px 10px' }} value={u.kycStatus} onChange={(e) => act(() => api.post(`/admin/users/${id}/kyc`, { status: e.target.value }), t('KYC päivitetty', 'KYC updated'))}>
+          {can('users.status') && <button className="btn sm" onClick={() => act(() => api.post(`/admin/users/${id}/status`, { status: u.status === 'active' ? 'blocked' : 'active' }), t('Tila päivitetty', 'Status updated'))}>{u.status === 'active' ? t('Estä tili', 'Block account') : t('Aktivoi tili', 'Activate account')}</button>}
+          {can('users.kyc') && <select className="input" style={{ width: 'auto', padding: '6px 10px' }} value={u.kycStatus} onChange={(e) => act(() => api.post(`/admin/users/${id}/kyc`, { status: e.target.value }), t('KYC päivitetty', 'KYC updated'))}>
             {['none', 'pending', 'verified', 'rejected'].map((k) => <option key={k}>{k}</option>)}
-          </select>
+          </select>}
         </div>
         <div className="grid grid-2">
-          <div className="card stack" style={{ padding: 16 }}>
+          {can('notes.write') && <div className="card stack" style={{ padding: 16 }}>
             <h3>{t('Toimenpidemerkintä', 'Action note')}</h3>
             <select className="input" value={note.kind} onChange={(e) => setNote({ ...note, kind: e.target.value })}>
               <option value="rg_contact">{t('Yhteydenotto pelaamisesta', 'Contact about gambling')}</option><option value="aml_review">{t('AML-tarkistus', 'AML review')}</option><option value="edd">{t('Varojen alkuperän selvitys', 'Source of funds check')}</option><option value="note">{t('Muu merkintä', 'Other note')}</option>
@@ -159,13 +169,13 @@ function PlayerModal({ id, onClose }: { id: number; onClose: () => void }) {
             <textarea className="input" rows={2} value={note.text} onChange={(e) => setNote({ ...note, text: e.target.value })} />
             <button className="btn sm" onClick={() => act(() => api.post(`/admin/users/${id}/notes`, note).then(() => setNote({ ...note, text: '' })), t('Merkintä tallennettu', 'Note saved'))}>{t('Tallenna', 'Save')}</button>
             {d.notes.map((n: any) => <div key={n.id} className="small"><span className="dim">{fmtDate(n.createdAt)} · {n.actor} · {n.kind}</span><div>{n.text}</div></div>)}
-          </div>
-          <div className="card stack" style={{ padding: 16 }}>
+          </div>}
+          {can('users.adjust') && <div className="card stack" style={{ padding: 16 }}>
             <h3>{t('Saldokorjaus', 'Balance adjustment')}</h3>
             <input className="input" placeholder={t('Summa (esim. -5,00)', 'Amount (e.g. -5.00)')} value={adj.amount} onChange={(e) => setAdj({ ...adj, amount: e.target.value })} />
             <input className="input" placeholder={t('Syy (kirjataan lokiin)', 'Reason (logged)')} value={adj.reason} onChange={(e) => setAdj({ ...adj, reason: e.target.value })} />
             <button className="btn sm" onClick={() => act(() => api.post(`/admin/users/${id}/adjust`, { amount: Math.round(parseFloat(adj.amount.replace(',', '.')) * 100), reason: adj.reason }), t('Saldo korjattu', 'Balance adjusted'))}>{t('Kirjaa korjaus', 'Record adjustment')}</button>
-          </div>
+          </div>}
         </div>
         <h3>{t('Tapahtumat', 'Transactions')}</h3>
         <div className="tbl-wrap" style={{ maxHeight: 260, overflow: 'auto' }}>
@@ -188,6 +198,7 @@ function Withdrawals() {
   const { money, toast } = useApp();
   const onError = useErrorHandler();
   const { t } = useLang();
+  const can = useCan();
   const [list, setList] = useState<any[]>([]);
   const load = () => api.get('/admin/withdrawals').then((r) => setList(r.withdrawals));
   useEffect(() => { void load(); }, []);
@@ -199,7 +210,7 @@ function Withdrawals() {
           <thead><tr><th>{t('Aika', 'Time')}</th><th>{t('Pelaaja', 'Player')}</th><th>{t('Summa', 'Amount')}</th><th>{t('Tila', 'Status')}</th><th /></tr></thead>
           <tbody>{list.map((w) => (
             <tr key={w.id}><td>{fmtDate(w.createdAt)}</td><td>{w.email}</td><td>{money(w.amount)}</td><td>{w.status}</td>
-              <td>{w.status === 'pending' && <div className="row"><button className="btn sm primary" onClick={() => void decide(w.id, 'approve')}>{t('Hyväksy', 'Approve')}</button><button className="btn sm danger" onClick={() => void decide(w.id, 'reject')}>{t('Hylkää', 'Reject')}</button></div>}</td></tr>
+              <td>{w.status === 'pending' && can('withdrawals.decide') && <div className="row"><button className="btn sm primary" onClick={() => void decide(w.id, 'approve')}>{t('Hyväksy', 'Approve')}</button><button className="btn sm danger" onClick={() => void decide(w.id, 'reject')}>{t('Hylkää', 'Reject')}</button></div>}</td></tr>
           ))}</tbody>
         </table>
       )}

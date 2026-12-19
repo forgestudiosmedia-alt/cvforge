@@ -17,7 +17,7 @@ import { adminRoutes } from './routes/admin.js';
 import { config } from './config.js';
 
 export async function buildApp(db: DB, opts: { logger?: boolean; staticDir?: string } = {}): Promise<FastifyInstance> {
-  const app = Fastify({ logger: opts.logger ?? false, trustProxy: true, bodyLimit: 64 * 1024 });
+  const app = Fastify({ logger: opts.logger ?? false, trustProxy: config.trustProxy > 0 ? (_addr: string, hop: number) => hop < config.trustProxy : false, bodyLimit: 64 * 1024 });
 
   await app.register(compress, { threshold: 1024 });
   await app.register(cookie);

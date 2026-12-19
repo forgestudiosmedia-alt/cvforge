@@ -48,7 +48,9 @@ export interface User {
   id: number;
   email: string;
   displayName: string;
-  role: 'player' | 'admin';
+  role: 'player' | 'support' | 'compliance' | 'finance' | 'admin';
+  /** Henkilökunnan oikeudet (pelaajalla tyhjä). Palvelin tarkistaa ne joka pyynnöllä; tämä vain piilottaa turhat painikkeet. */
+  permissions: string[];
   kycStatus: string;
   country: string;
   createdAt: number;

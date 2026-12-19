@@ -10,5 +10,5 @@
     "outDir": "dist",
     "types": ["node"]
   },
-  "include": ["server", "shared"]
+  "include": ["server", "shared", "scripts/staff.ts"]
 }

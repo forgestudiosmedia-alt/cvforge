@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 process.env.MONEY_MODE = 'real';
 process.env.PAYMENT_PROVIDER = 'sandbox';
 process.env.KYC_PROVIDER = 'sandbox';
-process.env.ADMIN_EMAIL = 'admin@example.com';
+process.env.REAL_MONEY_UNLOCK = 'licensed-operator-approved-in-writing';
 process.env.SELF_EXCLUSION_REGISTRY = 'sandbox';
 
-const { setup, client, player } = await import('./helpers.js');
+const { setup, client, player, staffClient } = await import('./helpers.js');
 const { reconcile } = await import('../server/ledger.js');
 
 describe('oikean rahan virta (sandbox-palvelut)', () => {
@@ -34,8 +34,7 @@ describe('oikean rahan virta (sandbox-palvelut)', () => {
     const w = await p.post('/api/wallet/withdraw', { amount: 1000 });
     expect(w.body.status).toBe('pending');
 
-    const a = client(app);
-    await a.post('/api/auth/register', player('admin@example.com'));
+    const a = await staffClient(app, db, 'finance');
     const list = (await a.get('/api/admin/withdrawals')).body.withdrawals;
     expect(list[0].status).toBe('pending');
     expect((await a.post(`/api/admin/withdrawals/${list[0].id}/approve`)).status).toBe(200);

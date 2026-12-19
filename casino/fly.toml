@@ -8,6 +8,7 @@ primary_region = "arn"            # Tukholma – lähin datakeskus Suomesta
 [env]
   NODE_ENV = "production"
   MONEY_MODE = "play"
+  TRUST_PROXY = "1"               # Fly-proxy on edessä
   DB_PATH = "/data/casino.db"
   BACKUP_DIR = "/data/backups"
 

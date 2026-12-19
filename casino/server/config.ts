@@ -13,12 +13,22 @@ const env = process.env;
 
 export type MoneyMode = 'play' | 'real';
 
+/** Oikean rahan tila on lukittu, kunnes tämä tarkka lause on asetettu ympäristömuuttujaan. */
+export const REAL_MONEY_UNLOCK_PHRASE = 'licensed-operator-approved-in-writing';
+const realMoneyUnlocked = env.REAL_MONEY_UNLOCK === REAL_MONEY_UNLOCK_PHRASE;
+
 export const config = {
   port: Number(env.PORT ?? 3000),
   host: env.HOST ?? '0.0.0.0',
   dbPath: env.DB_PATH ?? './data/casino.db',
   production: env.NODE_ENV === 'production',
-  moneyMode: (env.MONEY_MODE === 'real' ? 'real' : 'play') as MoneyMode,
+  /**
+   * Montako luotettua välityspalvelinta (Caddy, Fly-proxy) on edessä. Oletus 0: X-Forwarded-For-otsakkeeseen
+   * ei luoteta, joten asiakas ei voi väärentää IP-osoitettaan kiertääkseen pyyntörajoja.
+   */
+  trustProxy: Number(env.TRUST_PROXY ?? 0),
+  // Ilman lukon avausta palvelin pysyy aina leikkirahatilassa (ja assertConfigValid kieltäytyy käynnistymästä).
+  moneyMode: (env.MONEY_MODE === 'real' && realMoneyUnlocked ? 'real' : 'play') as MoneyMode,
   operatorName: env.OPERATOR_NAME || 'Forge Casino',
   /** Yhtiön ja yhteystiedot näytetään käyttöehdoissa, tietosuojaselosteessa ja valitusohjeessa. */
   company: {
@@ -49,7 +59,6 @@ export const config = {
     /** Tilit, joiden 30 päivän nettotappio ylittää tämän, nostetaan riskilistalle. */
     riskLoss30d: Number(env.RISK_LOSS_30D ?? 100000),
   },
-  adminEmail: (env.ADMIN_EMAIL ?? '').toLowerCase(),
   playStartingBalance: Number(env.PLAY_STARTING_BALANCE ?? 10000),
   minAge: Number(env.MIN_AGE ?? 18),
   sessionDays: 7,
@@ -63,8 +72,11 @@ export const currency: Currency = config.moneyMode === 'real' ? 'EUR' : 'FUN';
 
 /** Oikean rahan tila vaatii lisenssitiedot; muuten palvelin ei käynnisty. */
 export function assertConfigValid() {
-  if (config.moneyMode === 'real') {
+  if (env.MONEY_MODE === 'real') {
     const missing: string[] = [];
+    // Lukko estää oikean rahan tilan käynnistymisen vahingossa: lupa, operaattorisopimus ja hyväksynnät
+    // on oltava kunnossa ennen kuin kukaan asettaa tämän (ks. docs/TIEKARTTA-2027.md, julkaisukriteerit).
+    if (env.REAL_MONEY_UNLOCK !== REAL_MONEY_UNLOCK_PHRASE) missing.push(`REAL_MONEY_UNLOCK=${REAL_MONEY_UNLOCK_PHRASE}`);
     if (!config.license.jurisdiction) missing.push('LICENSE_JURISDICTION');
     if (!config.license.number) missing.push('LICENSE_NUMBER');
     if (missing.length) {
