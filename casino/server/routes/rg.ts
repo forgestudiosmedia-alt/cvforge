@@ -33,7 +33,7 @@ export function rgRoutes(app: FastifyInstance, db: DB) {
     coolOff(db, u.id, hours);
     audit(db, 'rg.cool_off', { userId: u.id, details: { hours }, ip: req.ip });
     destroySessions(db, u.id);
-    reply.clearCookie('aurora_sid', { path: '/' });
+    reply.clearCookie('forge_sid', { path: '/' });
     return { ok: true };
   });
 
@@ -46,7 +46,7 @@ export function rgRoutes(app: FastifyInstance, db: DB) {
     selfExclude(db, u.id, months);
     audit(db, 'rg.self_exclude', { userId: u.id, details: { months }, ip: req.ip });
     destroySessions(db, u.id);
-    reply.clearCookie('aurora_sid', { path: '/' });
+    reply.clearCookie('forge_sid', { path: '/' });
     return { ok: true };
   });
 }

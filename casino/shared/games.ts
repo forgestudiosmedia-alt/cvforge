@@ -6,7 +6,7 @@
 export type GameId = 'slots' | 'roulette' | 'blackjack' | 'dice';
 
 export const GAMES: { id: GameId; name: string; tagline: string; rtp: string }[] = [
-  { id: 'slots', name: 'Aurora Gems', tagline: '5 kiekkoa · 10 voittolinjaa · villit kruunut', rtp: '96,0 %' },
+  { id: 'slots', name: 'Forge Gems', tagline: '5 kiekkoa · 10 voittolinjaa · villit kruunut', rtp: '96,0 %' },
   { id: 'roulette', name: 'Ruletti', tagline: 'Eurooppalainen · yksi nolla', rtp: '97,3 %' },
   { id: 'blackjack', name: 'Blackjack', tagline: 'Jakaja jää pehmeään 17 · BJ maksaa 3:2', rtp: '≈ 99,4 %' },
   { id: 'dice', name: 'Noppa', tagline: 'Valitse oma riskisi · 1 % talon etu', rtp: '99,0 %' },
@@ -280,7 +280,7 @@ export function isBlackjack(cards: number[]) {
 
 export type Currency = 'FUN' | 'EUR';
 
-export function formatMoney(minor: number, currency: Currency): string {
-  const v = (minor / 100).toLocaleString('fi-FI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export function formatMoney(minor: number, currency: Currency, locale = 'fi-FI'): string {
+  const v = (minor / 100).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return currency === 'EUR' ? `${v} €` : `${v} FUN`;
 }

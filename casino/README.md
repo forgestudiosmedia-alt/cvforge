@@ -1,13 +1,14 @@
-# Aurora Casino
+# Forge Casino
 
 Nettikasinoalusta, joka toimii nyt **leikkirahalla** ja on rakennettu valmiiksi **oikeaa rahaa** varten.
 Oikean rahan tila otetaan käyttöön asetuksella, kun lisenssi, maksupalvelu, vahva tunnistautuminen
 ja pelikieltorekisteri on kytketty.
 
-- **Pelit:** Aurora Gems -kolikkopeli (RTP 96,0 %), eurooppalainen ruletti (97,3 %), blackjack (~99,4 %) ja noppa (99 %)
+- **Pelit:** Forge Gems -kolikkopeli (RTP 96,0 %), eurooppalainen ruletti (97,3 %), blackjack (~99,4 %) ja noppa (99 %)
 - **Reiluus:** jokaisen tuloksen voi todentaa (HMAC-SHA256, palvelin- ja asiakassiemen sekä nonce)
 - **Raha:** kirjanpito, jossa jokainen saldomuutos on oma rivinsä, saldo ei voi mennä negatiiviseksi ja toistuvat maksuviestit eivät kirjaudu kahdesti (idempotenssi). Ylläpidossa on täsmäytys.
 - **Pelaajansuoja:** talletus-, tappio- ja aikarajat, pelikohtainen sulkeminen, pelitauot, tilin sulkeminen pelaamiselta, muistutukset peliajasta, sessiokello ja pikatauko
+- **Kielet:** englanti (oletus) ja suomi. Kielivalitsin on yläpalkissa, ja valinta muistetaan selaimessa. Tekstit ovat komponenteissa pareina `t('suomeksi', 'in English')` (`web/src/i18n.tsx`), ja palvelimen virheilmoitukset käännetään englanniksi samassa tiedostossa.
 - **Ylläpito:** tunnusluvut, riskiseuranta (pelihaitat ja rahanpesu), pelaajahallinta, toimenpidemerkinnät, nostojen hyväksyntä ja tapahtumaloki
 
 Lakivaatimukset ja niiden toteutus: **[LAKIVAATIMUKSET.md](./LAKIVAATIMUKSET.md)**.
@@ -34,8 +35,8 @@ npm start                   # http://localhost:3000
 Docker:
 
 ```bash
-docker build -t aurora-casino .
-docker run -p 3000:3000 -v aurora-data:/data -e ADMIN_EMAIL=sinä@esimerkki.fi aurora-casino
+docker build -t forge-casino .
+docker run -p 3000:3000 -v forge-data:/data -e ADMIN_EMAIL=sinä@esimerkki.fi forge-casino
 ```
 
 Ylläpitäjäksi tulee käyttäjä, joka rekisteröityy `ADMIN_EMAIL`-osoitteella. Ylläpito löytyy käyttäjävalikosta.

@@ -1,5 +1,7 @@
+import { translateError } from './i18n';
+
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string) { super(message); }
+  constructor(public status: number, public code: string, message: string) { super(translateError(message)); }
 }
 
 /** Esittelyversio (VITE_DEMO=1): kaikki toimii selaimessa ilman palvelinta. */
@@ -14,7 +16,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   const res = await fetch(`/api${url}`, {
     method,
     credentials: 'same-origin',
-    headers: method === 'GET' ? {} : { 'content-type': 'application/json', 'x-requested-with': 'aurora' },
+    headers: method === 'GET' ? {} : { 'content-type': 'application/json', 'x-requested-with': 'forge' },
     body: method === 'GET' ? undefined : JSON.stringify(body ?? {}),
   });
   const data = await res.json().catch(() => ({}));

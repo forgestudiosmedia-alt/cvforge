@@ -1,10 +1,10 @@
 // Kevyet ääniefektit Web Audio -syntetisaattorilla (ei äänitiedostoja).
 let ctx: AudioContext | null = null;
-let enabled = localStorage.getItem('aurora_sound') !== 'off';
+let enabled = localStorage.getItem('forge_sound') !== 'off';
 
 export const sound = {
   get enabled() { return enabled; },
-  toggle() { enabled = !enabled; localStorage.setItem('aurora_sound', enabled ? 'on' : 'off'); return enabled; },
+  toggle() { enabled = !enabled; localStorage.setItem('forge_sound', enabled ? 'on' : 'off'); return enabled; },
   tick() { tone(1200, 0.03, 'square', 0.03); },
   click() { tone(520, 0.06, 'triangle', 0.08); },
   chip() { tone(880, 0.05, 'sine', 0.08); tone(1320, 0.05, 'sine', 0.05, 0.03); },

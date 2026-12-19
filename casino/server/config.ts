@@ -19,10 +19,10 @@ export const config = {
   dbPath: env.DB_PATH ?? './data/casino.db',
   production: env.NODE_ENV === 'production',
   moneyMode: (env.MONEY_MODE === 'real' ? 'real' : 'play') as MoneyMode,
-  operatorName: env.OPERATOR_NAME || 'Aurora Casino',
+  operatorName: env.OPERATOR_NAME || 'Forge Casino',
   /** Yhtiön ja yhteystiedot näytetään käyttöehdoissa, tietosuojaselosteessa ja valitusohjeessa. */
   company: {
-    name: env.COMPANY_NAME || env.OPERATOR_NAME || 'Aurora Casino',
+    name: env.COMPANY_NAME || env.OPERATOR_NAME || 'Forge Casino',
     businessId: env.COMPANY_BUSINESS_ID ?? '',
     address: env.COMPANY_ADDRESS ?? '',
     supportEmail: env.SUPPORT_EMAIL ?? '',

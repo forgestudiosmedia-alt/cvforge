@@ -18,7 +18,7 @@
   --radius-sm: 12px;
   --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --aurora: linear-gradient(120deg, var(--mint), var(--violet) 55%, var(--pink));
+  --brand: linear-gradient(120deg, var(--mint), var(--violet) 55%, var(--pink));
   color-scheme: dark;
 }
 
@@ -40,9 +40,9 @@ body::before {
     radial-gradient(35% 55% at 60% 10%, rgba(124, 108, 255, 0.22), transparent 70%),
     radial-gradient(30% 50% at 90% 40%, rgba(255, 122, 217, 0.12), transparent 70%);
   filter: blur(20px);
-  animation: aurora 18s ease-in-out infinite alternate;
+  animation: drift 18s ease-in-out infinite alternate;
 }
-@keyframes aurora { to { transform: translate3d(3%, 4%, 0) scale(1.08); } }
+@keyframes drift { to { transform: translate3d(3%, 4%, 0) scale(1.08); } }
 
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
@@ -55,7 +55,7 @@ p { margin: 0; }
 .dim { color: var(--dim); }
 .small { font-size: 13px; }
 .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; word-break: break-all; }
-.grad { background: var(--aurora); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grad { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* ------------------------------------------------------------------ layout */
 .app { display: flex; flex-direction: column; min-height: 100vh; }
@@ -92,7 +92,7 @@ main { flex: 1; padding: 28px 0 60px; }
 .user-menu { position: relative; }
 .avatar {
   width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; cursor: pointer;
-  background: var(--aurora); color: #0b1026; border: 0;
+  background: var(--brand); color: #0b1026; border: 0;
 }
 .dropdown {
   position: absolute; right: 0; top: 48px; min-width: 230px; padding: 8px; border-radius: 14px;
@@ -128,10 +128,10 @@ footer .links a:hover { color: var(--text); }
 .btn:active:not(:disabled) { transform: scale(0.97); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn.primary {
-  background: var(--aurora); color: #0a0f24; border: 0;
+  background: var(--brand); color: #0a0f24; border: 0;
   box-shadow: 0 8px 30px -8px rgba(124, 108, 255, 0.7);
 }
-.btn.primary:hover:not(:disabled) { background: var(--aurora); filter: brightness(1.08); }
+.btn.primary:hover:not(:disabled) { background: var(--brand); filter: brightness(1.08); }
 .btn.gold { background: linear-gradient(135deg, #ffe39a, #ffb84d); color: #2a1800; border: 0; box-shadow: 0 8px 30px -10px rgba(255, 184, 77, 0.8); }
 .btn.gold:hover:not(:disabled) { background: linear-gradient(135deg, #ffe9ad, #ffc266); filter: brightness(1.04); }
 .btn.danger { background: rgba(255, 93, 115, 0.14); border-color: rgba(255, 93, 115, 0.4); color: #ffb3bf; }
@@ -381,11 +381,11 @@ footer .links a:hover { color: var(--text); }
 .tbl-wrap { overflow-x: auto; }
 .kpi .v { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 4px; }
 .bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; }
-.bars .b { flex: 1; border-radius: 6px 6px 2px 2px; background: var(--aurora); min-height: 2px; position: relative; }
+.bars .b { flex: 1; border-radius: 6px 6px 2px 2px; background: var(--brand); min-height: 2px; position: relative; }
 .bars .b.neg { background: linear-gradient(var(--red), #a32a3b); }
 
 .progress { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.progress > div { height: 100%; background: var(--aurora); border-radius: 999px; transition: width 0.4s var(--ease); }
+.progress > div { height: 100%; background: var(--brand); border-radius: 999px; transition: width 0.4s var(--ease); }
 
 .empty { text-align: center; padding: 40px 10px; color: var(--muted); }
 .spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.2); border-top-color: var(--mint); animation: spin 0.8s linear infinite; }
@@ -427,3 +427,12 @@ footer .links a:hover { color: var(--text); }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 @media (max-width: 900px) { .session-clock { display: none; } }
+
+/* Kielivalitsin */
+.lang-switch { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line, rgba(255,255,255,0.08)); }
+.lang-switch button {
+  border: 0; background: transparent; color: var(--muted, #9aa3c7); font: inherit; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.04em; padding: 4px 9px; border-radius: 999px; cursor: pointer; transition: background 0.2s, color 0.2s;
+}
+.lang-switch button.on { background: var(--brand); color: #0b1026; }
+.lang-switch button:focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; }

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { useLang } from '../i18n';
 import { api } from '../api';
 import { useApp, useErrorHandler } from '../state';
 import { sound } from '../sound';
@@ -46,6 +47,7 @@ function Wheel({ rotation, duration }: { rotation: number; duration: number }) {
 export default function RoulettePage() {
   const { user, setBalance, money, openAuth, toast } = useApp();
   const onError = useErrorHandler();
+  const { t } = useLang();
   const [chip, setChip] = useState(100);
   const [bets, setBets] = useState<Bets>({});
   const [lastBets, setLastBets] = useState<Bets>({});
@@ -71,7 +73,7 @@ export default function RoulettePage() {
   async function spin() {
     if (!user) { openAuth('register'); return; }
     if (total === 0 || spinning) return;
-    if (total > user.balance) { toast('Saldo ei riitä', 'error'); return; }
+    if (total > user.balance) { toast(t('Saldo ei riitä', 'Insufficient balance'), 'error'); return; }
     setSpinning(true); setResult(null); sound.click();
     try {
       const r = await api.post<{ outcome: { number: number; totalWin: number }; balance: number }>('/games/roulette', { bets: toList(bets) });
@@ -108,17 +110,17 @@ export default function RoulettePage() {
   const n = result?.number;
   const outside: [RouletteBetKind, string, (x: number) => boolean, string?][] = [
     ['low', '1–18', (x) => x >= 1 && x <= 18],
-    ['even', 'Parillinen', (x) => x !== 0 && x % 2 === 0],
+    ['even', t('Parillinen', 'Even'), (x) => x !== 0 && x % 2 === 0],
     ['red', '◆', (x) => rouletteColor(x) === 'red', 'red'],
     ['black', '◆', (x) => rouletteColor(x) === 'black', 'black'],
-    ['odd', 'Pariton', (x) => x % 2 === 1],
+    ['odd', t('Pariton', 'Odd'), (x) => x % 2 === 1],
     ['high', '19–36', (x) => x >= 19],
   ];
 
   return (
     <div className="stack-lg">
       <div className="page-head">
-        <div><h1>Ruletti</h1><p className="muted">Eurooppalainen ruletti, yksi nolla · RTP 97,3 %</p></div>
+        <div><h1>{t('Ruletti', 'Roulette')}</h1><p className="muted">{t('Eurooppalainen ruletti, yksi nolla · RTP 97,3 %', 'European roulette, single zero · RTP 97.3%')}</p></div>
         <div className="history-dots">{history.map((h, i) => <span key={`${i}-${h}`} className={`hdot ${rouletteColor(h)}`}>{h}</span>)}</div>
       </div>
       <div className="game-layout">
@@ -132,7 +134,7 @@ export default function RoulettePage() {
           </div>
           {result && result.win > 0 && !spinning && <WinBanner amount={result.win} />}
 
-          <div className="table" role="grid" aria-label="Pelipöytä">
+          <div className="table" role="grid" aria-label={t('Pelipöytä', 'Betting table')}>
             <div className={`tcell green ${hit((x) => x === 0)}`} style={{ gridColumn: 1, gridRow: '1 / span 3' }} onClick={() => place('straight', 0)}>0{chipOn('straight', 0)}</div>
             {Array.from({ length: 36 }, (_, i) => {
               const num = i + 1;
@@ -162,7 +164,7 @@ export default function RoulettePage() {
 
         <div className="controls">
           <div className="card stack">
-            <span className="label">Pelimerkki</span>
+            <span className="label">{t('Pelimerkki', 'Chip')}</span>
             <div className="chip-select">
               {CHIPS.map((c) => (
                 <button key={c.v} className={`chip-btn ${chip === c.v ? 'sel' : ''}`} style={{ background: c.c }} onClick={() => { sound.click(); setChip(c.v); }}>
@@ -171,21 +173,21 @@ export default function RoulettePage() {
               ))}
             </div>
             <div className="stat-list">
-              <div><span className="muted">Vedot yhteensä</span><span>{money(total)}</span></div>
+              <div><span className="muted">{t('Vedot yhteensä', 'Total bet')}</span><span>{money(total)}</span></div>
             </div>
-            <button className="btn gold lg block" disabled={spinning || total === 0} onClick={() => void spin()}>{spinning ? <span className="spinner" /> : 'Pyöräytä'}</button>
+            <button className="btn gold lg block" disabled={spinning || total === 0} onClick={() => void spin()}>{spinning ? <span className="spinner" /> : t('Pyöräytä', 'Spin')}</button>
             <div className="grid grid-2 keep-2" style={{ gap: 8 }}>
-              <button className="btn sm" disabled={spinning || !stack.length} onClick={() => { setBets(stack[stack.length - 1]); setStack(stack.slice(0, -1)); }}>↶ Kumoa</button>
-              <button className="btn sm" disabled={spinning || !total} onClick={() => { setStack([...stack, bets]); setBets({}); setResult(null); }}>Tyhjennä</button>
-              <button className="btn sm" disabled={spinning || !total} onClick={() => { setStack([...stack, bets]); setBets(Object.fromEntries(Object.entries(bets).map(([k, v]) => [k, v * 2]))); }}>Tuplaa</button>
-              <button className="btn sm" disabled={spinning || !Object.keys(lastBets).length} onClick={() => { setStack([...stack, bets]); setBets(lastBets); setResult(null); }}>Toista</button>
+              <button className="btn sm" disabled={spinning || !stack.length} onClick={() => { setBets(stack[stack.length - 1]); setStack(stack.slice(0, -1)); }}>↶ {t('Kumoa', 'Undo')}</button>
+              <button className="btn sm" disabled={spinning || !total} onClick={() => { setStack([...stack, bets]); setBets({}); setResult(null); }}>{t('Tyhjennä', 'Clear')}</button>
+              <button className="btn sm" disabled={spinning || !total} onClick={() => { setStack([...stack, bets]); setBets(Object.fromEntries(Object.entries(bets).map(([k, v]) => [k, v * 2]))); }}>{t('Tuplaa', 'Double')}</button>
+              <button className="btn sm" disabled={spinning || !Object.keys(lastBets).length} onClick={() => { setStack([...stack, bets]); setBets(lastBets); setResult(null); }}>{t('Toista', 'Rebet')}</button>
             </div>
           </div>
           <div className="card stat-list small">
-            <h3 style={{ marginBottom: 4 }}>Voitot</h3>
-            <div><span className="muted">Yksittäinen numero</span><span>35:1</span></div>
-            <div><span className="muted">Tusina / sarake</span><span>2:1</span></div>
-            <div><span className="muted">Punainen / musta, parillinen / pariton, 1–18 / 19–36</span><span>1:1</span></div>
+            <h3 style={{ marginBottom: 4 }}>{t('Voitot', 'Payouts')}</h3>
+            <div><span className="muted">{t('Yksittäinen numero', 'Single number')}</span><span>35:1</span></div>
+            <div><span className="muted">{t('Tusina / sarake', 'Dozen / column')}</span><span>2:1</span></div>
+            <div><span className="muted">{t('Punainen / musta, parillinen / pariton, 1–18 / 19–36', 'Red / black, even / odd, 1–18 / 19–36')}</span><span>1:1</span></div>
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { DEMO } from './api';
 import './styles.css';
 import { AppProvider } from './state';
+import { LangProvider, useLang } from './i18n';
 import { Layout } from './components/Layout';
 import { Lobby } from './pages/Lobby';
 
@@ -23,9 +24,14 @@ const InfoPage = lazy(() => import('./pages/InfoPage'));
 const Router = DEMO ? MemoryRouter : BrowserRouter;
 
 const Loading = () => <div className="center"><span className="spinner" /></div>;
+function NotFound() {
+  const { t } = useLang();
+  return <div className="empty"><h2>{t('Sivua ei löytynyt', 'Page not found')}</h2></div>;
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <LangProvider>
     <Router>
       <AppProvider>
         <Layout>
@@ -43,11 +49,12 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/account" element={<AccountPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/info/:page" element={<InfoPage />} />
-              <Route path="*" element={<div className="empty"><h2>Sivua ei löytynyt</h2></div>} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </Layout>
       </AppProvider>
     </Router>
+    </LangProvider>
   </StrictMode>,
 );

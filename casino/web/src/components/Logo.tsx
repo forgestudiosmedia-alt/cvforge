@@ -7,7 +7,7 @@ export function Logo({ size = 34 }: { size?: number }) {
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="16" fill="#111842" />
-      <path d="M32 10 52 52H42l-4-9H26l-4 9H12Zm0 16-4 9h8Z" fill="url(#lg)" />
+      <path d="M18 12h30v10H29v7h16v10H29v13H18Z" fill="url(#lg)" />
     </svg>
   );
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useLang } from '../i18n';
 import { api } from '../api';
 import { useApp, useErrorHandler } from '../state';
 import { sound } from '../sound';
@@ -10,13 +11,16 @@ type Action = 'hit' | 'stand' | 'double' | 'split';
 interface Hand { cards: number[]; bet: number; total: number; soft: boolean; result?: string; payout?: number; doubled: boolean }
 interface State { phase: 'player' | 'done'; active: number; dealer: number[]; dealerTotal: number; hands: Hand[]; actions: Action[] }
 
-const RESULT: Record<string, string> = { win: 'Voitto', lose: 'Häviö', push: 'Tasapeli', blackjack: 'Blackjack!', bust: 'Yli 21' };
-const LABEL: Record<Action, string> = { hit: 'Ota kortti', stand: 'Jää', double: 'Tuplaa', split: 'Jaa' };
+const RESULT: Record<string, [string, string]> = {
+  win: ['Voitto', 'Win'], lose: ['Häviö', 'Lose'], push: ['Tasapeli', 'Push'], blackjack: ['Blackjack!', 'Blackjack!'], bust: ['Yli 21', 'Bust'],
+};
+const LABEL: Record<Action, [string, string]> = { hit: ['Ota kortti', 'Hit'], stand: ['Jää', 'Stand'], double: ['Tuplaa', 'Double'], split: ['Jaa', 'Split'] };
 const KEYS: Record<string, Action> = { KeyH: 'hit', KeyS: 'stand', KeyD: 'double', KeyP: 'split' };
 
 export default function BlackjackPage() {
   const { user, setBalance, openAuth, toast, money } = useApp();
   const onError = useErrorHandler();
+  const { t } = useLang();
   const [bet, setBet] = useState(200);
   const [round, setRound] = useState<{ roundId: number; state: State; payout?: number } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,7 +42,7 @@ export default function BlackjackPage() {
 
   async function deal() {
     if (!user) { openAuth('register'); return; }
-    if (bet > user.balance) { toast('Saldo ei riitä', 'error'); return; }
+    if (bet > user.balance) { toast(t('Saldo ei riitä', 'Insufficient balance'), 'error'); return; }
     setBusy(true); setRound(null);
     try {
       const r = await api.post('/games/blackjack/start', { bet });
@@ -74,13 +78,13 @@ export default function BlackjackPage() {
   return (
     <div className="stack-lg">
       <div className="page-head">
-        <div><h1>Blackjack</h1><p className="muted">Jakaja jää pehmeään 17:ään · Blackjack maksaa 3:2 · Tuplaus ja yksi jako sallittu</p></div>
-        <span className="tag">Pikanäppäimet: H ota · S jää · D tuplaa · P jaa</span>
+        <div><h1>Blackjack</h1><p className="muted">{t('Jakaja jää pehmeään 17:ään · Blackjack maksaa 3:2 · Tuplaus ja yksi jako sallittu', 'Dealer stands on soft 17 · Blackjack pays 3:2 · Double and one split allowed')}</p></div>
+        <span className="tag">{t('Pikanäppäimet: H ota · S jää · D tuplaa · P jaa', 'Shortcuts: H hit · S stand · D double · P split')}</span>
       </div>
       <div className="game-layout">
         <div className="stage bj-stage">
           <div className="bj-area">
-            <span className="label" style={{ color: 'rgba(255,255,255,.7)' }}>JAKAJA</span>
+            <span className="label" style={{ color: 'rgba(255,255,255,.7)' }}>{t('JAKAJA', 'DEALER')}</span>
             <div className="cards">{s ? s.dealer.map((c, i) => <PlayingCard key={i} c={c} delay={i < 2 ? i * 300 + 150 : 0} />) : <Placeholder />}</div>
             {s && <span className="total-badge">{s.dealerTotal}</span>}
           </div>
@@ -94,20 +98,20 @@ export default function BlackjackPage() {
                   <div className="cards">{h.cards.map((c, i) => <PlayingCard key={i} c={c} delay={i < 2 && s.hands.length === 1 ? i * 300 : 0} />)}</div>
                   <div className="row">
                     <span className="total-badge">{h.soft && h.total < 21 ? `${h.total - 10}/${h.total}` : h.total}</span>
-                    {h.result && <span className={`result-tag ${h.result}`}>{RESULT[h.result]}</span>}
+                    {h.result && <span className={`result-tag ${h.result}`}>{t(...RESULT[h.result])}</span>}
                   </div>
-                  <span className="small" style={{ color: 'rgba(255,255,255,.7)' }}>Panos {money(h.bet)}{h.doubled ? ' (tuplattu)' : ''}</span>
+                  <span className="small" style={{ color: 'rgba(255,255,255,.7)' }}>{t('Panos', 'Bet')} {money(h.bet)}{h.doubled ? t(' (tuplattu)', ' (doubled)') : ''}</span>
                 </div>
               )) : <div className="cards"><Placeholder /></div>}
             </div>
-            <span className="label" style={{ color: 'rgba(255,255,255,.7)' }}>SINÄ</span>
+            <span className="label" style={{ color: 'rgba(255,255,255,.7)' }}>{t('SINÄ', 'YOU')}</span>
           </div>
 
           <div className="bj-actions">
             {s && !done ? (['hit', 'stand', 'double', 'split'] as Action[]).map((a) => (
-              <button key={a} className={`btn lg ${a === 'stand' ? 'primary' : ''}`} disabled={busy || !s.actions.includes(a)} onClick={() => void act(a)}>{LABEL[a]}</button>
+              <button key={a} className={`btn lg ${a === 'stand' ? 'primary' : ''}`} disabled={busy || !s.actions.includes(a)} onClick={() => void act(a)}>{t(...LABEL[a])}</button>
             )) : (
-              <button className="btn gold lg" disabled={busy} onClick={() => void deal()} style={{ minWidth: 200 }}>{busy ? <span className="spinner" /> : done ? 'Uusi jako' : 'Jaa kortit'}</button>
+              <button className="btn gold lg" disabled={busy} onClick={() => void deal()} style={{ minWidth: 200 }}>{busy ? <span className="spinner" /> : done ? t('Uusi jako', 'New hand') : t('Jaa kortit', 'Deal')}</button>
             )}
           </div>
         </div>
@@ -117,17 +121,17 @@ export default function BlackjackPage() {
             <BetInput value={bet} onChange={setBet} step={10} disabled={busy || (!!s && !done)} />
             {done && (
               <div className="stat-list">
-                <div><span className="muted">Panokset</span><span>{money(stake)}</span></div>
-                <div><span className="muted">Voitot</span><span>{money(payout)}</span></div>
-                <div><span className="muted">Tulos</span><span style={{ color: payout - stake >= 0 ? 'var(--green)' : '#ffb3bf' }}>{payout - stake >= 0 ? '+' : ''}{money(payout - stake)}</span></div>
+                <div><span className="muted">{t('Panokset', 'Stakes')}</span><span>{money(stake)}</span></div>
+                <div><span className="muted">{t('Voitot', 'Payouts')}</span><span>{money(payout)}</span></div>
+                <div><span className="muted">{t('Tulos', 'Net result')}</span><span style={{ color: payout - stake >= 0 ? 'var(--green)' : '#ffb3bf' }}>{payout - stake >= 0 ? '+' : ''}{money(payout - stake)}</span></div>
               </div>
             )}
           </div>
           <div className="card stack small">
-            <h3>Säännöt</h3>
-            <p className="muted">Tavoitteena on päästä lähemmäs 21:tä kuin jakaja menemättä yli. Kuvakortit ovat 10, ässä 1 tai 11.</p>
-            <p className="muted">Tuplaus: panos kaksinkertaistuu ja saat täsmälleen yhden kortin. Jako: kaksi samanarvoista korttia voi jakaa kahdeksi kädeksi.</p>
-            <p className="muted">Jakaja tarkistaa blackjackin, kun näkyvä kortti on ässä tai kymppi.</p>
+            <h3>{t('Säännöt', 'Rules')}</h3>
+            <p className="muted">{t('Tavoitteena on päästä lähemmäs 21:tä kuin jakaja menemättä yli. Kuvakortit ovat 10, ässä 1 tai 11.', 'The goal is to get closer to 21 than the dealer without going over. Face cards count as 10, aces as 1 or 11.')}</p>
+            <p className="muted">{t('Tuplaus: panos kaksinkertaistuu ja saat täsmälleen yhden kortin. Jako: kaksi samanarvoista korttia voi jakaa kahdeksi kädeksi.', 'Double: your stake doubles and you get exactly one more card. Split: two cards of equal value can be split into two hands.')}</p>
+            <p className="muted">{t('Jakaja tarkistaa blackjackin, kun näkyvä kortti on ässä tai kymppi.', 'The dealer checks for blackjack when the up-card is an ace or a ten.')}</p>
           </div>
         </div>
       </div>

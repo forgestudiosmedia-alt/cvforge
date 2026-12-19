@@ -3,29 +3,34 @@ import { useApp } from '../state';
 import { GameArt } from '../components/GameArt';
 import { SlotIcon } from '../components/SlotIcon';
 import { PlayingCard } from '../components/PlayingCard';
+import { GAME_LABEL, gameTagline } from '../components/common';
+import { useLang } from '../i18n';
 
 export function Lobby() {
   const { meta, user, openAuth, money } = useApp();
   const nav = useNavigate();
+  const { t, lang } = useLang();
+  const rtp = (s: string) => (lang === 'fi' ? s : s.replace(',', '.').replace(' %', '%'));
   return (
     <div className="stack-lg">
       <section className="hero">
         <div>
-          <span className="tag mint">{meta?.moneyMode === 'play' ? 'Pelaa ilmaiseksi leikkirahalla' : 'Lisensoitu kasino'}</span>
-          <h1 style={{ marginTop: 14 }}>Pohjoisen valoissa<br /><span className="grad">pelattu kasino.</span></h1>
+          {meta && <span className="tag mint">{meta.moneyMode === 'play' ? t('Pelaa ilmaiseksi leikkirahalla', 'Play free with play money') : t('Lisensoitu kasino', 'Licensed casino')}</span>}
+          <h1 style={{ marginTop: meta ? 14 : 0 }}>{t('Taottu pelaamisen', 'Forged for play.')}<br /><span className="grad">{t('iloon – ja reiluksi.', 'Built to be fair.')}</span></h1>
           <p className="lead">
-            Kolikkopelit, ruletti, blackjack ja noppa. Jokaisen kierroksen tuloksen voit todentaa itse, ja rajat ja tauot ovat aina käytettävissä.
+            {t('Kolikkopelit, ruletti, blackjack ja noppa. Jokaisen kierroksen tuloksen voit todentaa itse, ja rajat ja tauot ovat aina käytettävissä.',
+              'Slots, roulette, blackjack and dice. You can verify the outcome of every round yourself, and limits and breaks are always one click away.')}
           </p>
           <div className="row wrap">
             {user ? (
               <>
-                <button className="btn primary lg" onClick={() => nav('/play/slots')}>Pelaa nyt</button>
-                <span className="muted">Saldo: <b style={{ color: 'var(--text)' }}>{money(user.balance)}</b></span>
+                <button className="btn primary lg" onClick={() => nav('/play/slots')}>{t('Pelaa nyt', 'Play now')}</button>
+                <span className="muted">{t('Saldo', 'Balance')}: <b style={{ color: 'var(--text)' }}>{money(user.balance)}</b></span>
               </>
             ) : (
               <>
-                <button className="btn primary lg" onClick={() => openAuth('register')}>{meta?.moneyMode === 'play' ? 'Aloita – saat 1 000 FUN' : 'Luo tili'}</button>
-                <button className="btn lg" onClick={() => openAuth('login')}>Kirjaudu</button>
+                <button className="btn primary lg" onClick={() => openAuth('register')}>{meta?.moneyMode === 'play' ? t('Aloita – saat 1 000 FUN', 'Start – get 1,000 FUN') : t('Luo tili', 'Create account')}</button>
+                <button className="btn lg" onClick={() => openAuth('login')}>{t('Kirjaudu', 'Sign in')}</button>
               </>
             )}
           </div>
@@ -39,15 +44,15 @@ export function Lobby() {
       </section>
 
       <section className="stack">
-        <div className="row spread"><h2>Pelit</h2><span className="muted small">Palautusprosentit näkyvät pelikorteissa</span></div>
+        <div className="row spread"><h2>{t('Pelit', 'Games')}</h2><span className="muted small">{t('Palautusprosentit näkyvät pelikorteissa', 'Return-to-player rates are shown on each game')}</span></div>
         <div className="game-grid">
           {meta?.games.map((g) => (
             <div key={g.id} className="game-card" onClick={() => nav(`/play/${g.id}`)} role="link" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && nav(`/play/${g.id}`)}>
               <div className={`art art-${g.id}`}><GameArt id={g.id} /></div>
-              <span className="btn primary sm play">Pelaa</span>
-              <h3>{g.name}</h3>
-              <div className="small muted">{g.tagline}</div>
-              <div style={{ marginTop: 8 }}><span className="tag">RTP {g.rtp}</span></div>
+              <span className="btn primary sm play">{t('Pelaa', 'Play')}</span>
+              <h3>{GAME_LABEL[g.id]}</h3>
+              <div className="small muted">{gameTagline(g.id, g.tagline)}</div>
+              <div style={{ marginTop: 8 }}><span className="tag">RTP {rtp(g.rtp)}</span></div>
             </div>
           ))}
         </div>
@@ -56,15 +61,15 @@ export function Lobby() {
       <section className="features">
         <div className="card feature">
           <div className="ic">🔐</div>
-          <div><h3>Todennettavasti reilu</h3><p className="small muted" style={{ marginTop: 4 }}>Jokaisen tuloksen voi laskea uudelleen kryptografisista siemenistä.</p></div>
+          <div><h3>{t('Todennettavasti reilu', 'Provably fair')}</h3><p className="small muted" style={{ marginTop: 4 }}>{t('Jokaisen tuloksen voi laskea uudelleen kryptografisista siemenistä.', 'Every outcome can be recalculated from cryptographic seeds.')}</p></div>
         </div>
         <div className="card feature">
           <div className="ic">🛡️</div>
-          <div><h3>Sinä päätät rajat</h3><p className="small muted" style={{ marginTop: 4 }}>Talletus-, tappio- ja aikarajat, aikalisä ja tilin sulkeminen muutamalla klikkauksella.</p></div>
+          <div><h3>{t('Sinä päätät rajat', 'You set the limits')}</h3><p className="small muted" style={{ marginTop: 4 }}>{t('Talletus-, tappio- ja aikarajat, aikalisä ja tilin sulkeminen muutamalla klikkauksella.', 'Deposit, loss and time limits, breaks and self-exclusion in a few clicks.')}</p></div>
         </div>
         <div className="card feature">
           <div className="ic">⚡</div>
-          <div><h3>Sulava kaikilla laitteilla</h3><p className="small muted" style={{ marginTop: 4 }}>Kevyt sovellus, joka toimii yhtä hyvin puhelimessa kuin tietokoneella.</p></div>
+          <div><h3>{t('Sulava kaikilla laitteilla', 'Smooth on every device')}</h3><p className="small muted" style={{ marginTop: 4 }}>{t('Kevyt sovellus, joka toimii yhtä hyvin puhelimessa kuin tietokoneella.', 'A lightweight app that works just as well on your phone as on your computer.')}</p></div>
         </div>
       </section>
     </div>

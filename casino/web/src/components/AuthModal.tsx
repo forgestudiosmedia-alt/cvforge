@@ -1,15 +1,18 @@
 import { useState, type FormEvent } from 'react';
+import { useLang } from '../i18n';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useApp } from '../state';
 import { Modal } from './Modal';
 
-const COUNTRIES: [string, string][] = [
-  ['FI', 'Suomi'], ['SE', 'Ruotsi'], ['EE', 'Viro'], ['NO', 'Norja'], ['DK', 'Tanska'], ['DE', 'Saksa'], ['GB', 'Iso-Britannia'], ['OTHER', 'Muu'],
+const COUNTRIES: [string, string, string][] = [
+  ['FI', 'Suomi', 'Finland'], ['SE', 'Ruotsi', 'Sweden'], ['EE', 'Viro', 'Estonia'], ['NO', 'Norja', 'Norway'], ['DK', 'Tanska', 'Denmark'],
+  ['DE', 'Saksa', 'Germany'], ['GB', 'Iso-Britannia', 'United Kingdom'], ['OTHER', 'Muu', 'Other'],
 ];
 
 export function AuthModal() {
   const { authOpen, openAuth, refresh, toast, meta } = useApp();
+  const { t } = useLang();
   const [mode, setMode] = useState(authOpen ?? 'login');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -24,7 +27,7 @@ export function AuthModal() {
       else await api.post('/auth/register', { ...f, country: f.country === 'OTHER' ? 'XX' : f.country });
       await refresh();
       openAuth(null);
-      toast(mode === 'login' ? 'Tervetuloa takaisin!' : meta?.moneyMode === 'play' ? 'Tili luotu – saat 1 000 FUN pelirahaa!' : 'Tili luotu!', 'win');
+      toast(mode === 'login' ? t('Tervetuloa takaisin!', 'Welcome back!') : meta?.moneyMode === 'play' ? t('Tili luotu – saat 1 000 FUN pelirahaa!', 'Account created – here are 1,000 FUN to play with!') : t('Tili luotu!', 'Account created!'), 'win');
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -33,43 +36,43 @@ export function AuthModal() {
   }
 
   return (
-    <Modal title={mode === 'login' ? 'Kirjaudu sisään' : 'Luo tili'} onClose={() => openAuth(null)}>
+    <Modal title={mode === 'login' ? t('Kirjaudu sisään', 'Sign in') : t('Luo tili', 'Create account')} onClose={() => openAuth(null)}>
       <div className="tabs">
-        <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Kirjaudu</button>
-        <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Rekisteröidy</button>
+        <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>{t('Kirjaudu', 'Sign in')}</button>
+        <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>{t('Rekisteröidy', 'Register')}</button>
       </div>
       <form className="stack" onSubmit={submit}>
         {mode === 'register' && (
-          <div className="field"><label>Nimimerkki</label><input className="input" value={f.displayName} onChange={up('displayName')} required autoComplete="nickname" /></div>
+          <div className="field"><label>{t('Nimimerkki', 'Display name')}</label><input className="input" value={f.displayName} onChange={up('displayName')} required autoComplete="nickname" /></div>
         )}
-        <div className="field"><label>Sähköposti</label><input className="input" type="email" value={f.email} onChange={up('email')} required autoComplete="email" /></div>
+        <div className="field"><label>{t('Sähköposti', 'Email')}</label><input className="input" type="email" value={f.email} onChange={up('email')} required autoComplete="email" /></div>
         <div className="field">
-          <label>Salasana</label>
+          <label>{t('Salasana', 'Password')}</label>
           <input className="input" type="password" value={f.password} onChange={up('password')} required minLength={mode === 'register' ? 10 : 1}
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
-          {mode === 'register' && <span className="small dim">Vähintään 10 merkkiä</span>}
+          {mode === 'register' && <span className="small dim">{t('Vähintään 10 merkkiä', 'At least 10 characters')}</span>}
         </div>
         {mode === 'register' && (
           <>
             <div className="grid grid-2" style={{ gap: 12 }}>
-              <div className="field"><label>Syntymäaika</label><input className="input" type="date" value={f.dateOfBirth} onChange={up('dateOfBirth')} required /></div>
+              <div className="field"><label>{t('Syntymäaika', 'Date of birth')}</label><input className="input" type="date" value={f.dateOfBirth} onChange={up('dateOfBirth')} required /></div>
               <div className="field">
-                <label>Asuinmaa</label>
+                <label>{t('Asuinmaa', 'Country of residence')}</label>
                 <select className="input" value={f.country} onChange={up('country')}>
-                  {COUNTRIES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+                  {COUNTRIES.map(([c, fi, en]) => <option key={c} value={c}>{t(fi, en)}</option>)}
                 </select>
               </div>
             </div>
             <label className="check">
               <input type="checkbox" checked={f.acceptTerms} onChange={up('acceptTerms')} />
-              <span>Olen vähintään {meta?.minAge ?? 18}-vuotias ja hyväksyn <Link to="/info/terms" onClick={() => openAuth(null)} className="grad">käyttöehdot</Link> sekä <Link to="/info/privacy" onClick={() => openAuth(null)} className="grad">tietosuojaselosteen</Link>.</span>
+              <span>{t(`Olen vähintään ${meta?.minAge ?? 18}-vuotias ja hyväksyn`, `I am at least ${meta?.minAge ?? 18} years old and accept the`)} <Link to="/info/terms" onClick={() => openAuth(null)} className="grad">{t('käyttöehdot', 'terms and conditions')}</Link> {t('sekä', 'and the')} <Link to="/info/privacy" onClick={() => openAuth(null)} className="grad">{t('tietosuojaselosteen', 'privacy policy')}</Link>.</span>
             </label>
           </>
         )}
         {error && <div className="error-text">{error}</div>}
-        <button className="btn primary lg block" disabled={busy}>{busy ? <span className="spinner" /> : mode === 'login' ? 'Kirjaudu' : 'Luo tili ja aloita'}</button>
+        <button className="btn primary lg block" disabled={busy}>{busy ? <span className="spinner" /> : mode === 'login' ? t('Kirjaudu', 'Sign in') : t('Luo tili ja aloita', 'Create account and start')}</button>
         {mode === 'register' && meta?.moneyMode === 'play' && (
-          <p className="small dim" style={{ textAlign: 'center' }}>Kasino toimii tällä hetkellä leikkirahalla. Pelirahalla ei ole rahallista arvoa.</p>
+          <p className="small dim" style={{ textAlign: 'center' }}>{t('Kasino toimii tällä hetkellä leikkirahalla. Pelirahalla ei ole rahallista arvoa.', 'The casino currently runs on play money. Play money has no monetary value.')}</p>
         )}
       </form>
     </Modal>

@@ -35,7 +35,7 @@ export interface SessionUser {
   token_hash: string;
 }
 
-export const COOKIE = 'aurora_sid';
+export const COOKIE = 'forge_sid';
 
 export function createSession(db: DB, reply: FastifyReply, userId: number, ip: string) {
   const token = randomBytes(32).toString('base64url');

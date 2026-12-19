@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { slotTheoreticalRtp, slotSpin, SLOT_FLOATS_NEEDED } from '../shared/games.js';
 
 const t = slotTheoreticalRtp();
-console.log(`Aurora Gems teoreettinen RTP: ${(t.total * 100).toFixed(3)} % (linjat ${(t.lines * 100).toFixed(3)} %, scatter ${(t.scatter * 100).toFixed(3)} %)`);
+console.log(`Forge Gems teoreettinen RTP: ${(t.total * 100).toFixed(3)} % (linjat ${(t.lines * 100).toFixed(3)} %, scatter ${(t.scatter * 100).toFixed(3)} %)`);
 
 const N = Number(process.argv[2] ?? 200000);
 let bet = 0, win = 0, hits = 0;

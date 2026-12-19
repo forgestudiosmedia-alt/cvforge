@@ -9,11 +9,11 @@ export async function setup() {
 
 export function client(app: Awaited<ReturnType<typeof setup>>['app']) {
   let cookie = '';
-  const call = async (method: 'GET' | 'POST', url: string, body?: unknown, headers: Record<string, string> = { 'x-requested-with': 'aurora' }) => {
+  const call = async (method: 'GET' | 'POST', url: string, body?: unknown, headers: Record<string, string> = { 'x-requested-with': 'forge' }) => {
     const res = await app.inject({ method, url, payload: body as any, headers: { ...headers, cookie } });
     const set = res.headers['set-cookie'];
     if (set) {
-      const c = (Array.isArray(set) ? set : [set]).find((s) => s.startsWith('aurora_sid='));
+      const c = (Array.isArray(set) ? set : [set]).find((s) => s.startsWith('forge_sid='));
       if (c) cookie = c.split(';')[0];
     }
     return { status: res.statusCode, body: res.body ? res.json() : null };

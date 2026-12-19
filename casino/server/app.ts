@@ -34,7 +34,7 @@ export async function buildApp(db: DB, opts: { logger?: boolean; staticDir?: str
   // CSRF-suoja: muuttavat pyynnöt vaativat JSONin ja oman otsakkeen (ristiinsivustopyynnöt eivät voi asettaa sitä ilman CORSia).
   app.addHook('onRequest', async (req) => {
     if (req.url.startsWith('/api/') && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
-      if (req.headers['x-requested-with'] !== 'aurora') throw new AppError(403, 'CSRF', 'Pyyntö hylättiin');
+      if (req.headers['x-requested-with'] !== 'forge') throw new AppError(403, 'CSRF', 'Pyyntö hylättiin');
     }
   });
 

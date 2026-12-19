@@ -20,7 +20,7 @@ Nämä näkyvät sivuston alatunnisteessa, käyttöehdoissa, tietosuojaselostees
 | Asetus | Esimerkki | Pakollinen |
 |---|---|---|
 | `ADMIN_EMAIL` | `sinä@yritys.fi` | Kyllä. Rekisteröidy tällä heti julkaisun jälkeen |
-| `COMPANY_NAME` | `Aurora Games Oy` | Suositus |
+| `COMPANY_NAME` | `Forge Games Oy` | Suositus |
 | `COMPANY_BUSINESS_ID` | `1234567-8` | Jos sinulla on yritys |
 | `SUPPORT_EMAIL` | `tuki@yritys.fi` | Kyllä (valitukset ja asiakaspalvelu) |
 | `PRIVACY_EMAIL` | `tietosuoja@yritys.fi` | Valinnainen, oletuksena tukiosoite |
@@ -50,7 +50,7 @@ Nämä näkyvät sivuston alatunnisteessa, käyttöehdoissa, tietosuojaselostees
    Sivusto aukeaa osoitteessa `https://OMA-SOVELLUSNIMI.fly.dev`.
 5. Oma verkkotunnus:
    ```bash
-   fly certs add aurora-kasino.fi
+   fly certs add forge-casino.fi
    ```
    Lisää verkkotunnuksen DNS-asetuksiin tietueet, jotka komento tulostaa (A ja AAAA).
 6. Rekisteröidy sivustolla `ADMIN_EMAIL`-osoitteella. Ylläpito löytyy käyttäjävalikosta.
@@ -64,7 +64,7 @@ Nämä näkyvät sivuston alatunnisteessa, käyttöehdoissa, tietosuojaselostees
    ```bash
    curl -fsSL https://get.docker.com | sh
    ```
-3. Osoita verkkotunnus palvelimeen: lisää DNS-asetuksiin **A-tietue** (`aurora-kasino.fi` → palvelimen IP-osoite) ja samoin `www`.
+3. Osoita verkkotunnus palvelimeen: lisää DNS-asetuksiin **A-tietue** (`forge-casino.fi` → palvelimen IP-osoite) ja samoin `www`.
 4. Hae koodi ja täytä asetukset:
    ```bash
    git clone https://github.com/forgestudiosmedia-alt/cvforge.git

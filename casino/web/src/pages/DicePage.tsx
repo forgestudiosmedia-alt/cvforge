@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLang } from '../i18n';
 import { api } from '../api';
 import { useApp, useErrorHandler } from '../state';
 import { sound } from '../sound';
@@ -10,6 +11,7 @@ interface Roll { roll: number; win: boolean; payout: number }
 export default function DicePage() {
   const { user, setBalance, money, openAuth, toast } = useApp();
   const onError = useErrorHandler();
+  const { t } = useLang();
   const [bet, setBet] = useState(100);
   const [target, setTarget] = useState(50);
   const [mode, setMode] = useState<'under' | 'over'>('under');
@@ -25,8 +27,8 @@ export default function DicePage() {
   function animateTo(to: number) {
     cancelAnimationFrame(anim.current);
     const from = shown, start = performance.now(), dur = 450;
-    const step = (t: number) => {
-      const k = Math.min(1, (t - start) / dur);
+    const step = (ts: number) => {
+      const k = Math.min(1, (ts - start) / dur);
       const e = 1 - Math.pow(1 - k, 3);
       setShown(Math.round(from + (to - from) * e));
       if (k < 1) anim.current = requestAnimationFrame(step);
@@ -37,7 +39,7 @@ export default function DicePage() {
   async function roll() {
     if (!user) { openAuth('register'); return; }
     if (busy) return;
-    if (bet > user.balance) { toast('Saldo ei riitä', 'error'); return; }
+    if (bet > user.balance) { toast(t('Saldo ei riitä', 'Insufficient balance'), 'error'); return; }
     setBusy(true); sound.click();
     try {
       const r = await api.post<{ outcome: Roll; balance: number }>('/games/dice', { bet, target, mode });
@@ -69,7 +71,7 @@ export default function DicePage() {
   return (
     <div className="stack-lg">
       <div className="page-head">
-        <div><h1>Noppa</h1><p className="muted">Valitse raja ja suunta. Mitä pienempi todennäköisyys, sitä suurempi voitto. RTP 99 %.</p></div>
+        <div><h1>{t('Noppa', 'Dice')}</h1><p className="muted">{t('Valitse raja ja suunta. Mitä pienempi todennäköisyys, sitä suurempi voitto. RTP 99 %.', 'Pick a target and a direction. The lower the chance, the bigger the win. RTP 99%.')}</p></div>
         <div className="history-dots">
           {history.map((h, i) => (
             <span key={i} className="tag" style={{ background: h.win ? 'rgba(49,211,140,.15)' : 'rgba(255,93,115,.14)', color: h.win ? 'var(--green)' : '#ffb3bf' }}>
@@ -90,31 +92,31 @@ export default function DicePage() {
               )}
               <div className="dice-thumb" style={{ left: `${target}%` }} />
               <input type="range" min={DICE_MIN_TARGET} max={DICE_MAX_TARGET} value={target} disabled={busy}
-                onChange={(e) => { setTarget(Number(e.target.value)); sound.tick(); }} aria-label="Raja" />
+                onChange={(e) => { setTarget(Number(e.target.value)); sound.tick(); }} aria-label={t('Raja', 'Target')} />
             </div>
             <div className="dice-scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
           </div>
           <div className="grid grid-3">
-            <div className="card kpi" style={{ padding: 16 }}><div className="label">Voittokerroin</div><div className="v">{mult.toFixed(4)}×</div></div>
-            <div className="card kpi" style={{ padding: 16 }}><div className="label">{mode === 'under' ? 'Heitto alle' : 'Heitto vähintään'}</div><div className="v">{target.toFixed(2)}</div></div>
-            <div className="card kpi" style={{ padding: 16 }}><div className="label">Voittotodennäköisyys</div><div className="v">{chance} %</div></div>
+            <div className="card kpi" style={{ padding: 16 }}><div className="label">{t('Voittokerroin', 'Multiplier')}</div><div className="v">{mult.toFixed(4)}×</div></div>
+            <div className="card kpi" style={{ padding: 16 }}><div className="label">{mode === 'under' ? t('Heitto alle', 'Roll under') : t('Heitto vähintään', 'Roll at least')}</div><div className="v">{target.toFixed(2)}</div></div>
+            <div className="card kpi" style={{ padding: 16 }}><div className="label">{t('Voittotodennäköisyys', 'Win chance')}</div><div className="v">{t(`${chance} %`, `${chance}%`)}</div></div>
           </div>
         </div>
         <div className="controls">
           <div className="card stack">
             <BetInput value={bet} onChange={setBet} disabled={busy} />
             <div className="stack" style={{ gap: 8 }}>
-              <span className="label">Suunta</span>
+              <span className="label">{t('Suunta', 'Direction')}</span>
               <div className="seg">
-                <button className={mode === 'under' ? 'on' : ''} onClick={() => setMode('under')}>Alle</button>
-                <button className={mode === 'over' ? 'on' : ''} onClick={() => setMode('over')}>Yli</button>
+                <button className={mode === 'under' ? 'on' : ''} onClick={() => setMode('under')}>{t('Alle', 'Under')}</button>
+                <button className={mode === 'over' ? 'on' : ''} onClick={() => setMode('over')}>{t('Yli', 'Over')}</button>
               </div>
             </div>
             <div className="stat-list">
-              <div><span className="muted">Voitto osuessa</span><span style={{ color: 'var(--gold)' }}>{money(Math.floor(bet * mult))}</span></div>
+              <div><span className="muted">{t('Voitto osuessa', 'Payout on win')}</span><span style={{ color: 'var(--gold)' }}>{money(Math.floor(bet * mult))}</span></div>
             </div>
-            <button className="btn gold lg block" disabled={busy} onClick={() => void roll()}>{busy ? <span className="spinner" /> : 'Heitä'}</button>
-            <p className="small dim" style={{ textAlign: 'center' }}>Välilyönti heittää</p>
+            <button className="btn gold lg block" disabled={busy} onClick={() => void roll()}>{busy ? <span className="spinner" /> : t('Heitä', 'Roll')}</button>
+            <p className="small dim" style={{ textAlign: 'center' }}>{t('Välilyönti heittää', 'Press space to roll')}</p>
           </div>
         </div>
       </div>

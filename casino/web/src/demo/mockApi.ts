@@ -8,7 +8,7 @@ import {
 import { fairFloatsAsync, sha256Hex } from '../../../shared/fair';
 import { BJ_FLOATS, bjAct, bjStart, extraStakeFor, publicState, totalPayout, totalStake, type BjState } from '../../../server/blackjack';
 
-const KEY = 'aurora_demo_v1';
+const KEY = 'forge_demo_v1';
 const HOUR = 3600_000, DAY = 24 * HOUR;
 const START = 100000, REFILL_BELOW = 1000, MIN_BET = 10, MAX_BET = 50000;
 
@@ -133,9 +133,9 @@ const ageOf = (dob: string) => {
 type Handler = (body: any, url: URL) => any;
 const routes: Record<string, Handler> = {
   'GET /meta': () => ({
-    operatorName: 'Aurora Casino', moneyMode: 'play', currency: 'FUN', license: { jurisdiction: '', number: '' }, minAge: 18,
+    operatorName: 'Forge Casino', moneyMode: 'play', currency: 'FUN', license: { jurisdiction: '', number: '' }, minAge: 18,
     limits: { minBet: MIN_BET, maxBet: MAX_BET }, supervisor: 'Lupa- ja valvontavirasto', termsVersion: '2026-12',
-    company: { name: 'Aurora Casino', businessId: '', address: '', supportEmail: '', privacyEmail: '' },
+    company: { name: 'Forge Casino', businessId: '', address: '', supportEmail: '', privacyEmail: '' },
     compliance: { requireKycToPlay: true, requireDepositLimits: true }, games: GAMES, demo: true,
   }),
   'GET /me': () => { const u = me(); return { user: u ? publicUser(u) : null }; },
@@ -151,7 +151,7 @@ const routes: Record<string, Handler> = {
     if (b.acceptTerms !== true) throw new E(400, 'VALIDATION', 'Hyväksy käyttöehdot jatkaaksesi');
     if (s.users.some((u) => u.email === email)) throw new E(409, 'EMAIL_TAKEN', 'Sähköpostilla on jo tili. Kirjaudu sisään.');
     const u: UserRec = {
-      id: nid(), email, pw: await sha256Hex(`aurora:${b.password}`), displayName: String(b.displayName).trim().slice(0, 24),
+      id: nid(), email, pw: await sha256Hex(`forge:${b.password}`), displayName: String(b.displayName).trim().slice(0, 24),
       dob: b.dateOfBirth, country: b.country ?? 'FI', createdAt: now(), marketing: !!b.marketingConsent, status: 'active', balance: 0,
       limits: { realityCheckMinutes: 60 }, pending: {}, excludedGames: [], txs: [], rounds: [], seeds: [],
     };
@@ -164,7 +164,7 @@ const routes: Record<string, Handler> = {
   'POST /auth/login': async (b) => {
     const s = load();
     const u = s.users.find((x) => x.email === String(b.email ?? '').trim().toLowerCase());
-    if (!u || u.pw !== (await sha256Hex(`aurora:${b.password}`))) throw new E(401, 'BAD_CREDENTIALS', 'Sähköposti tai salasana on väärin');
+    if (!u || u.pw !== (await sha256Hex(`forge:${b.password}`))) throw new E(401, 'BAD_CREDENTIALS', 'Sähköposti tai salasana on väärin');
     if (u.status === 'closed') throw new E(403, 'CLOSED', 'Tili on suljettu pyynnöstäsi.');
     const ex = exclusion(u);
     if (ex) throw new E(403, 'EXCLUDED', ex);
@@ -174,15 +174,15 @@ const routes: Record<string, Handler> = {
   'POST /auth/logout': () => { load().session = null; return { ok: true }; },
   'POST /me/password': async (b) => {
     const u = need();
-    if (u.pw !== (await sha256Hex(`aurora:${b.current}`))) throw new E(400, 'BAD_PASSWORD', 'Nykyinen salasana on väärin');
+    if (u.pw !== (await sha256Hex(`forge:${b.current}`))) throw new E(400, 'BAD_PASSWORD', 'Nykyinen salasana on väärin');
     if (String(b.next ?? '').length < 10) throw new E(400, 'VALIDATION', 'Uudessa salasanassa on oltava vähintään 10 merkkiä');
-    u.pw = await sha256Hex(`aurora:${b.next}`);
+    u.pw = await sha256Hex(`forge:${b.next}`);
     return { ok: true };
   },
   'POST /me/marketing': (b) => { need().marketing = !!b.consent; return { ok: true }; },
   'POST /me/close': async (b) => {
     const u = need();
-    if (u.pw !== (await sha256Hex(`aurora:${b.password}`))) throw new E(400, 'BAD_PASSWORD', 'Salasana on väärin');
+    if (u.pw !== (await sha256Hex(`forge:${b.password}`))) throw new E(400, 'BAD_PASSWORD', 'Salasana on väärin');
     u.status = 'closed'; load().session = null;
     return { ok: true };
   },

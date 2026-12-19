@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLang } from '../i18n';
 import { api } from '../api';
 import { useApp, useErrorHandler } from '../state';
 import { sound } from '../sound';
@@ -18,6 +19,7 @@ interface Reel { strip: SlotSymbol[]; y: number; dur: number }
 export default function SlotsPage() {
   const { user, setBalance, money, openAuth, toast } = useApp();
   const onError = useErrorHandler();
+  const { t } = useLang();
   const [bet, setBet] = useState(100);
   const [grid, setGrid] = useState<SlotSymbol[][]>(() => Array.from({ length: SLOT_REELS }, randCol));
   const [reels, setReels] = useState<Reel[]>(() => grid.map((col) => ({ strip: col, y: 0, dur: 0 })));
@@ -45,7 +47,7 @@ export default function SlotsPage() {
   const spin = useCallback(async () => {
     if (!user) { openAuth('register'); return; }
     if (spinning) return;
-    if (bet > user.balance) { toast('Saldo ei riitä', 'error'); setAuto(0); return; }
+    if (bet > user.balance) { toast(t('Saldo ei riitä', 'Insufficient balance'), 'error'); setAuto(0); return; }
     setSpinning(true);
     setResult(null);
     sound.click();
@@ -81,13 +83,13 @@ export default function SlotsPage() {
       if (r.outcome.totalWin > 0) sound.win(r.outcome.totalWin >= bet * 10);
       if (autoRef.current > 0) setAuto((a) => a - 1);
     }, total + 60);
-  }, [user, spinning, bet, turbo, grid, openAuth, onError, setBalance, toast]);
+  }, [user, spinning, bet, turbo, grid, openAuth, onError, setBalance, toast, t]);
 
   // Automaattipelaus
   useEffect(() => {
     if (auto > 0 && !spinning && user) {
-      const t = setTimeout(spin, result && result.totalWin > 0 ? 1100 : 350);
-      return () => clearTimeout(t);
+      const id = setTimeout(spin, result && result.totalWin > 0 ? 1100 : 350);
+      return () => clearTimeout(id);
     }
   }, [auto, spinning]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -110,7 +112,7 @@ export default function SlotsPage() {
   return (
     <div className="stack-lg">
       <div className="page-head">
-        <div><h1>Aurora Gems</h1><p className="muted">5 kiekkoa · 10 voittolinjaa · villi kruunu korvaa kaikki paitsi tähden · RTP 96,0 %</p></div>
+        <div><h1>Forge Gems</h1><p className="muted">{t('5 kiekkoa · 10 voittolinjaa · villi kruunu korvaa kaikki paitsi tähden · RTP 96,0 %', '5 reels · 10 paylines · the wild crown substitutes for all but the star · RTP 96.0%')}</p></div>
       </div>
       <div className="game-layout">
         <div className="stage slots-stage">
@@ -133,14 +135,14 @@ export default function SlotsPage() {
               </div>
             ))}
           </div>
-          {showWins && <WinBanner amount={result!.totalWin} label={result!.totalWin >= bet * 10 ? 'ISO VOITTO!' : 'Voitit'} />}
+          {showWins && <WinBanner amount={result!.totalWin} label={result!.totalWin >= bet * 10 ? t('ISO VOITTO!', 'BIG WIN!') : t('Voitit', 'You won')} />}
           <div className="row spread" style={{ marginTop: 18 }}>
             <span className="muted small">
               {showWins
-                ? `${result!.lineWins.length} voittolinjaa${result!.scatterWin ? ` · ${result!.scatterCount} tähteä` : ''}`
-                : 'Paina välilyöntiä pyöräyttääksesi'}
+                ? `${result!.lineWins.length} ${t('voittolinjaa', result!.lineWins.length === 1 ? 'winning line' : 'winning lines')}${result!.scatterWin ? ` · ${result!.scatterCount} ${t('tähteä', 'stars')}` : ''}`
+                : t('Paina välilyöntiä pyöräyttääksesi', 'Press space to spin')}
             </span>
-            <span className="tag">Linjapanos {money(bet / 10)}</span>
+            <span className="tag">{t('Linjapanos', 'Line bet')} {money(bet / 10)}</span>
           </div>
         </div>
 
@@ -148,22 +150,22 @@ export default function SlotsPage() {
           <div className="card stack">
             <BetInput value={bet} onChange={setBet} step={10} disabled={spinning || auto > 0} />
             <button className="btn gold lg block" disabled={spinning || auto > 0} onClick={() => void spin()}>
-              {spinning ? <span className="spinner" /> : 'Pyöräytä'}
+              {spinning ? <span className="spinner" /> : t('Pyöräytä', 'Spin')}
             </button>
             <div className="row">
               <button className={`btn sm block ${turbo ? 'primary' : ''}`} onClick={() => setTurbo(!turbo)}>⚡ Turbo</button>
               {auto > 0
-                ? <button className="btn sm block danger" onClick={() => setAuto(0)}>Pysäytä ({auto})</button>
+                ? <button className="btn sm block danger" onClick={() => setAuto(0)}>{t('Pysäytä', 'Stop')} ({auto})</button>
                 : (
                   <select className="input" style={{ padding: '7px 10px', fontSize: 13 }} value="" onChange={(e) => setAuto(Number(e.target.value))} disabled={!user}>
-                    <option value="">Automaatti…</option>
-                    {[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n} kierrosta</option>)}
+                    <option value="">{t('Automaatti…', 'Autoplay…')}</option>
+                    {[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n} {t('kierrosta', 'spins')}</option>)}
                   </select>
                 )}
             </div>
           </div>
           <div className="card stack">
-            <h3>Voittotaulukko</h3>
+            <h3>{t('Voittotaulukko', 'Paytable')}</h3>
             <div className="paytable">
               {(Object.keys(SLOT_PAYS) as (keyof typeof SLOT_PAYS)[]).map((s) => (
                 <div key={s}>
@@ -176,7 +178,7 @@ export default function SlotsPage() {
                 <div className="small">{[3, 4, 5].map((n) => <div key={n}><span className="dim">{n}×</span> {money(SCATTER_PAYS[n] * bet)}</div>)}</div>
               </div>
             </div>
-            <p className="small dim">Linjavoitot vasemmalta oikealle. Tähdet maksavat missä tahansa kohdassa.</p>
+            <p className="small dim">{t('Linjavoitot vasemmalta oikealle. Tähdet maksavat missä tahansa kohdassa.', 'Line wins pay left to right. Stars pay anywhere.')}</p>
           </div>
         </div>
       </div>

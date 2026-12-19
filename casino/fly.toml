@@ -1,5 +1,5 @@
 # Fly.io-julkaisu. Vaihda app-nimi ennen ensimmäistä julkaisua (ks. JULKAISU.md).
-app = "aurora-casino"
+app = "forge-casino"
 primary_region = "arn"            # Tukholma – lähin datakeskus Suomesta
 
 [build]

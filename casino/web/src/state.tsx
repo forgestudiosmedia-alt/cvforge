@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, type Meta, type User } from './api';
 import { formatMoney } from '../../shared/games';
+import { locale, tr } from './i18n';
 
 interface Toast { id: number; kind: 'info' | 'error' | 'win'; text: string }
 
@@ -46,7 +47,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppState>(() => ({
     meta, user, loading, refresh, toast, toasts, authOpen, openAuth,
     setBalance: (b) => setUser((u) => (u ? { ...u, balance: b } : u)),
-    money: (minor) => formatMoney(minor, meta?.currency ?? 'FUN'),
+    money: (minor) => formatMoney(minor, meta?.currency ?? 'FUN', locale()),
   }), [meta, user, loading, refresh, toast, toasts, authOpen]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -57,7 +58,7 @@ export function useErrorHandler() {
   const { toast, openAuth, refresh } = useApp();
   return useCallback((e: any) => {
     if (e?.status === 401) { openAuth('login'); return; }
-    toast(e?.message ?? 'Jokin meni pieleen', 'error');
+    toast(e?.message ?? tr('Jokin meni pieleen', 'Something went wrong'), 'error');
     if (e?.code === 'EXCLUDED' || e?.code === 'SESSION_LIMIT') void refresh();
   }, [toast, openAuth, refresh]);
 }
