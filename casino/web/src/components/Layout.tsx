@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { api } from '../api';
+import { api, DEMO } from '../api';
 import { useApp } from '../state';
 import { sound } from '../sound';
 import { Logo } from './Logo';
@@ -65,7 +65,7 @@ function UserMenu() {
           <button onClick={() => go('/account')}>Tilin asetukset</button>
           {user.role === 'admin' && <button onClick={() => go('/admin')}>Ylläpito</button>}
           <button onClick={async () => {
-            if (!confirm('Aloitetaanko 24 tunnin pelitauko heti? Sinut kirjataan ulos.')) return;
+            if (!DEMO && !confirm('Aloitetaanko 24 tunnin pelitauko heti? Sinut kirjataan ulos.')) return;
             await api.post('/rg/cool-off', { hours: 24 }); await refresh(); setOpen(false); toast('Pelitauko 24 h alkoi'); nav('/');
           }}>⏸ Pikatauko 24 h</button>
           <button onClick={() => setSnd(sound.toggle())}>Äänet: {snd ? 'päällä' : 'pois'}</button>
@@ -85,7 +85,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="app">
-      {meta?.moneyMode === 'play' && <div className="mode-banner">Leikkirahatila · pelirahalla ei ole rahallista arvoa eikä sitä voi nostaa</div>}
+      {meta?.moneyMode === 'play' && <div className="mode-banner">{DEMO ? 'Esittelyversio · leikkiraha, tiedot tallentuvat vain tähän selaimeen' : 'Leikkirahatila · pelirahalla ei ole rahallista arvoa eikä sitä voi nostaa'}</div>}
       <header className="topbar">
         <div className="container">
           <button className="btn ghost icon-btn burger" onClick={() => setMenu(!menu)} aria-label="Valikko">☰</button>

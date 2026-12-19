@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { api } from '../api';
+import { Link, useNavigate } from 'react-router-dom';
+import { api, DEMO } from '../api';
 import { useApp, useErrorHandler } from '../state';
 import { fmtDate, RequireLogin } from '../components/common';
 import { Modal } from '../components/Modal';
@@ -66,7 +66,7 @@ function Account() {
           <h2>Tietosuoja</h2>
           <p className="muted small">Voit ladata kaikki sinusta tallennetut tiedot koneluettavassa muodossa (GDPR art. 15 ja 20).</p>
           <div className="row wrap">
-            <button className="btn" onClick={() => void exportData()}>Lataa tietoni (JSON)</button>
+            {!DEMO && <button className="btn" onClick={() => void exportData()}>Lataa tietoni (JSON)</button>}
             <button className="btn danger" onClick={() => setClosing(true)}>Sulje tili</button>
           </div>
           <p className="small dim">
@@ -77,7 +77,7 @@ function Account() {
       {closing && (
         <Modal title="Sulje tili" onClose={() => setClosing(false)}>
           <div className="stack">
-            <p className="muted">Tiliäsi ei voi käyttää sulkemisen jälkeen. Jos haluat pitää taukoa pelaamisesta, käytä mieluummin <a className="grad" href="/responsible">pelitaukoa tai pelikieltoa</a>.</p>
+            <p className="muted">Tiliäsi ei voi käyttää sulkemisen jälkeen. Jos haluat pitää taukoa pelaamisesta, käytä mieluummin <Link className="grad" to="/responsible" onClick={() => setClosing(false)}>pelitaukoa tai pelikieltoa</Link>.</p>
             <input className="input" type="password" placeholder="Salasana" value={closePw} onChange={(e) => setClosePw(e.target.value)} />
             <button className="btn danger block" disabled={!closePw} onClick={() => void closeAccount()}>Sulje tili pysyvästi</button>
           </div>

@@ -15,7 +15,8 @@
     "start": "NODE_ENV=production node --disable-warning=ExperimentalWarning dist/server/index.js",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
-    "rtp": "tsx scripts/rtp.ts"
+    "rtp": "tsx scripts/rtp.ts",
+    "build:demo": "VITE_DEMO=1 vite build --base ./ --outDir ../dist/demo"
   },
   "dependencies": {
     "@fastify/compress": "^9.3.1",

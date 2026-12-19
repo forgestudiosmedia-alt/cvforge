@@ -2,7 +2,15 @@ export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
 
+/** Esittelyversio (VITE_DEMO=1): kaikki toimii selaimessa ilman palvelinta. */
+export const DEMO = import.meta.env.VITE_DEMO === '1';
+
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+  if (DEMO) {
+    const { mockRequest } = await import('./demo/mockApi');
+    try { return await mockRequest(method, url, body); }
+    catch (e: any) { throw new ApiError(e.status ?? 500, e.code ?? 'ERROR', e.message); }
+  }
   const res = await fetch(`/api${url}`, {
     method,
     credentials: 'same-origin',

@@ -1,6 +1,7 @@
 import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom';
+import { DEMO } from './api';
 import './styles.css';
 import { AppProvider } from './state';
 import { Layout } from './components/Layout';
@@ -18,11 +19,14 @@ const AccountPage = lazy(() => import('./pages/AccountPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const InfoPage = lazy(() => import('./pages/InfoPage'));
 
+// Esittelyversio näytetään upotettuna, joten sivut vaihtuvat muuttamatta osoiteriviä.
+const Router = DEMO ? MemoryRouter : BrowserRouter;
+
 const Loading = () => <div className="center"><span className="spinner" /></div>;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Router>
       <AppProvider>
         <Layout>
           <Suspense fallback={<Loading />}>
@@ -44,6 +48,6 @@ createRoot(document.getElementById('root')!).render(
           </Suspense>
         </Layout>
       </AppProvider>
-    </BrowserRouter>
+    </Router>
   </StrictMode>,
 );
